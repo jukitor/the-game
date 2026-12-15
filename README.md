@@ -201,6 +201,18 @@ Med `lage: "klick"` finns inget inmatningsfält. Spelaren trycker i bilden och v
 - Verbet `använd` (`använd X på Y`) styrs helt av äventyrets regler, t.ex. `{ verb: "använd", objekt: "dyrk", mottagare: "dorr", gor: [{ utfor: "dyrka upp dörren" }] }`.
 - En text i `texter` med namnet `<namn>Klick` ersätter `<namn>` i klickläget, t.ex. `spelSlutKlick`.
 
+## Testa
+
+```
+node motor/verktyg/test/kontroll.js <namn>   # statisk kontroll: klickytor, namnkrockar, utgångar, samtal, villkor, flaggor
+node motor/verktyg/test/svep.js <namn>       # alla menyverb på alla klickbara saker
+node motor/verktyg/test/samtal.js <namn>     # varje samtalsnod och varje svar
+node motor/verktyg/test/apa.js <namn>        # slumpspel med tusentals tryck (klickäventyr)
+node aventyr/<namn>/verktyg/klicktest.js      # äventyrets eget genomspelningstest, där det finns
+```
+
+Testerna i webbläsaren kräver Playwright. Claude Code-skillen i `.claude/skills/spelmotor/` beskriver arbetsflödet och lärdomarna för den som bygger nya äventyr.
+
 ## Verktyg som behövs för bilder och ljud
 
 ```
