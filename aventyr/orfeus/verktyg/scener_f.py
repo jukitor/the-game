@@ -811,7 +811,7 @@ def ostberlin(F):
     # två immiga skyltfönster och dörren mellan dem
     ykaf = [13.7, 19.1]
     for i, y in enumerate(ykaf):
-        F.lada("kafe_inne", (0.05, 2.6, 1.9), (fx + 0.35, y, 1.65), F.mat_ljus(varmt, 6.0), avfasning=0)
+        F.lada("kafe_inne", (0.05, 2.6, 1.9), (fx + 0.35, y, 1.65), F.mat_ljus(varmt, 4.0), avfasning=0)
         ig = F.mat_glas((0.95, 0.92, 0.88), 0.22, 0.25)
         g_ = F.lada("kafe_glas", (0.012, 2.6, 1.9), (fx - 0.02, y, 1.65), ig, avfasning=0)
         F.kartdold(g_)
@@ -860,7 +860,7 @@ def ostberlin(F):
     pel = F.grupp("pelargon")
     py, pz = 16.5, 0.6 + (16 - 0.6) / 5 * 1.5 + 0.1
     pb, ph = 1.15, 1.6
-    pd = [F.lada("pel_insida", (0.05, pb, ph), (fx + 0.45, py, pz), F.mat_ljus((1.0, 0.72, 0.45), 0.9), avfasning=0),
+    pd = [F.lada("pel_insida", (0.05, pb, ph), (fx + 0.45, py, pz), F.mat_ljus((1.0, 0.72, 0.45), 0.35), avfasning=0),
           F.lada("pel_smyg_o", (0.5, pb + 0.1, 0.08), (fx + 0.2, py, pz + ph / 2), F.mat_puts((0.35, 0.33, 0.3), 0.3, 3), avfasning=0),
           F.lada("pel_insidebank", (0.4, pb, 0.05), (fx + 0.25, py, pz - ph / 2 + 0.05), F.mat_lack((0.6, 0.58, 0.52), 0.5), avfasning=0.005)]
     ram = F.mat_lack((0.55, 0.53, 0.48), 0.5)
@@ -874,21 +874,21 @@ def ostberlin(F):
     kz = pz - ph / 2 + 0.08
     pd.append(F.cylinder("pel_kruka", 0.1, 0.18, (fx + 0.22, py - 0.15, kz + 0.09), F.mat_puts((0.5, 0.2, 0.1), 0.2, 8), radie2=0.13))
     blad = F.mat_tyg((0.06, 0.18, 0.05), 0.2, 80)
-    blom = F.mat_tyg((0.75, 0.04, 0.03), 0.3, 120)
+    blom = F.mat_enkel((0.9, 0.02, 0.015), 0.6)
     rp = random.Random(4)
     for i in range(16):
         pd.append(F.klot("pel_blad", rp.uniform(0.05, 0.08), (fx + 0.22 + rp.uniform(-0.1, 0.08), py - 0.15 + rp.uniform(-0.2, 0.2),
                                                                   kz + 0.26 + rp.uniform(-0.06, 0.12)), blad, skala=(1, 1, 0.45), delning=2))
-    for i in range(6):
-        c = Vector((fx + 0.18 + rp.uniform(-0.08, 0.04), py - 0.15 + rp.uniform(-0.22, 0.22), kz + 0.38 + rp.uniform(-0.04, 0.12)))
+    for i in range(7):
+        c = Vector((fx + 0.12 + rp.uniform(-0.08, 0.04), py - 0.15 + rp.uniform(-0.22, 0.22), kz + 0.38 + rp.uniform(-0.04, 0.12)))
         for j in range(5):
-            pd.append(F.klot("pel_blomma", 0.028, c + Vector((rp.uniform(-0.03, 0.03), rp.uniform(-0.035, 0.035), rp.uniform(-0.02, 0.03))), blom, delning=2))
+            pd.append(F.klot("pel_blomma", 0.042, c + Vector((rp.uniform(-0.03, 0.03), rp.uniform(-0.035, 0.035), rp.uniform(-0.02, 0.03))), blom, delning=2))
     pd.append(F.lada("pel_bleck", (0.2, pb + 0.2, 0.06), (fx - 0.1, py, pz - ph / 2 - 0.03), F.mat_sten((0.4, 0.39, 0.36), 2, 0.85), avfasning=0.01))
     pd.append(F.lada("pel_bleck_sno", (0.18, pb + 0.12, 0.05), (fx - 0.11, py, pz - ph / 2 + 0.02), sno, avfasning=0.02))
     F.koppla(pd, pel)
     F.koppla([_proxy(F, "pel_klickyta", (0.3, pb + 0.9, ph + 0.7), (fx - 0.1, py, pz))], pel)
     F.yta(pel, "pelargon")
-    F.ljus_punkt("pel_ljus", (fx + 0.8, py, pz + 0.3), 12, (1.0, 0.75, 0.5), 0.2)
+    F.ljus_punkt("pel_ljus", (fx + 0.12, py - 0.15, pz + 0.55), 6, (1.0, 0.8, 0.6), 0.1)
     # hål i fasaden bakom fönstret (så att insidan syns)
     hus_h1 = bpy.data.objects["hus_h1"]
     F.hal(hus_h1, (fx + 0.3, py, pz), (0.62, pb, ph))

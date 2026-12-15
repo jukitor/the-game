@@ -610,7 +610,7 @@ def kyrkogard(F):
             if any((x - a) ** 2 + (y - b) ** 2 < 1.4 for a, b in platser):
                 continue
             platser.append((x, y)); break
-    kam = Vector((0.6, -1.8)); tx_ = Vector((4.0, 21.4)) - kam
+    kam = Vector((0.6, -1.8)); tx_ = Vector((0.5, 20.0)) - kam
     def skymmer(x, y):
         v = Vector((x, y)) - kam
         return v.length < tx_.length and abs(math.atan2(v.x, v.y) - math.atan2(tx_.x, tx_.y)) < math.atan(1.6 / v.length) + 0.09
@@ -641,7 +641,7 @@ def kyrkogard(F):
     F.lada("gaslykta_sno", (0.4, 0.4, 0.04), (1.9, 10.5, 3.79), sno, avfasning=0.02)
 
     # --- smidesjärnsgrinden och muren mot gatan ---
-    gy = 19.0
+    gy = 17.0
     jarn = F.mat_lack((0.02, 0.022, 0.02), 0.45)
     gr = F.grupp("grind_g")
     gd = []
@@ -650,14 +650,26 @@ def kyrkogard(F):
         gd.append(F.lada("grind_pelartopp", (0.75, 0.75, 0.15), (s * 1.9, 0, 3.07), sten, avfasning=0.02))
         gd.append(F.klot("grind_kula", 0.2, (s * 1.9, 0, 3.35), sten))
         gd.append(F.lada("grind_pelare_sno", (0.77, 0.77, 0.05), (s * 1.9, 0, 3.17), sno, avfasning=0.02))
-    for i in range(25):
-        x = -1.5 + i * 0.125
-        hh = 2.3 + 0.35 * math.cos((x / 1.6) * math.pi / 2)
-        gd.append(F.cylinder("grind_spjale", 0.013, hh, (x, 0, hh / 2), jarn, sidor=8))
-        gd.append(F.cylinder("grind_spets", 0.025, 0.1, (x, 0, hh + 0.05), jarn, radie2=0.0, sidor=8))
-    for z in (0.25, 1.1, 2.05):
-        gd.append(F.lada("grind_tvar", (3.1, 0.04, 0.05), (0, 0, z), jarn, avfasning=0))
-    gd.append(F.lada("grind_mitt", (0.05, 0.05, 2.6), (0, 0, 1.3), jarn, avfasning=0))
+    # två grindblad som står öppna inåt (mot kameran)
+    for s_ in (-1, 1):
+        n = Nat()
+        for i in range(13):
+            x = 0.06 + i * 0.12          # från gångjärnet och utåt
+            xc = 1.6 - x                 # avstånd till mitten
+            hh = 2.3 + 0.35 * math.cos((xc / 1.6) * math.pi / 2)
+            n.cyl(0.013, 0.013, hh, (x, 0, hh / 2), jarn, sidor=8)
+            n.cyl(0.028, 0.0, 0.1, (x, 0, hh + 0.05), jarn, sidor=8)
+        for z in (0.25, 1.1, 2.05):
+            n.lada((1.55, 0.04, 0.05), (0.78, 0, z), jarn)
+        n.lada((0.05, 0.05, 2.6), (1.55, 0, 1.3), jarn)
+        n.lada((0.05, 0.05, 2.6), (0.02, 0, 1.3), jarn)
+        for k in range(4):
+            n.cyl(0.12, 0.12, 0.02, (0.4 + k * 0.38, 0, 1.58), jarn, rot=(math.pi / 2, 0, 0), sidor=12)
+        bl = n.bygg("grind_blad")
+        bl.location = (s_ * 1.58, 0, 0)
+        bl.rotation_euler = (0, 0, math.pi if s_ > 0 else 0)
+        bl.rotation_euler.z += s_ * 1.15
+        gd.append(bl)
     F.koppla(gd, gr)
     gr.location = (0.2, gy, 0)
     F.yta(gr, "grind")
@@ -688,9 +700,9 @@ def kyrkogard(F):
                 if hr.random() < 0.3:
                     F.lada("husfonster", (0.9, 0.1, 1.4), (x + 1.2 + i * 2.2, gy + 10.95, 1.8 + j * 3.0), fonljus, avfasning=0)
         x += bb + 0.05
-    tx = taxi(F, "taxi", (4.0, gy + 2.4, 0), rot_z=math.pi - 0.12, lyktor=True)
+    tx = taxi(F, "taxi", (0.5, gy + 3.0, 0), rot_z=-math.pi / 2 + 0.3, lyktor=True)
     F.yta(tx, "taxi")
-    F.lyktstolpe("gatlykta", (3.0, gy + 1.2, 0), 4.2, 260, (1.0, 0.7, 0.36))
+    F.lyktstolpe("gatlykta", (-3.2, gy + 1.4, 0), 4.2, 260, (1.0, 0.7, 0.36))
 
     # --- himmel, ljus och dimma ---
     F.varld((0.12, 0.14, 0.21), 0.55)

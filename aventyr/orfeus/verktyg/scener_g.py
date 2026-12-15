@@ -761,18 +761,18 @@ def _splash_scen(F):
     tr = []
     for i in range(-12, 13):
         x = i * 1.0
-        tr.append(((x, my, 3.4), (x, my - 0.3, 4.4), 0.04, 0.04))
+        tr.append(((x, my, 3.4), (x, my - 0.35, 4.5), 0.07, 0.07))
     for j in range(4):
-        z = 3.65 + j * 0.24
-        yy = my - 0.08 - j * 0.07
-        tr.append(((-13, yy, z), (13, yy, z + rr.uniform(-0.05, 0.05)), 0.012, 0.012))
+        z = 3.7 + j * 0.25
+        yy = my - 0.1 - j * 0.08
+        tr.append(((-13, yy, z), (13, yy, z + rr.uniform(-0.05, 0.05)), 0.03, 0.03))
     _balkar(F, "taggtrad", tr, jarn)
     # vakttorn bakom muren med strålkastare
     F.lada("torn_skaft", (1.6, 1.6, 9), (-4.5, my + 8, 4.5), betong, avfasning=0.03)
     F.lada("torn_hytt", (2.8, 2.8, 2.2), (-4.5, my + 8, 10.1), betong, avfasning=0.05)
     F.lada("torn_fonster", (2.85, 2.85, 0.6), (-4.5, my + 8, 10.3), F.mat_ljus((0.6, 0.65, 0.7), 0.4), avfasning=0.02)
     F.lada("torn_tak", (3.2, 3.2, 0.25), (-4.5, my + 8, 11.3), betong, avfasning=0.03)
-    F.ljus_spot("stralkastare", (-4.5, my + 6.1, 10.6), (5, my - 12, 0), 40000, (0.75, 0.82, 1.0), 7, 0.4, 0.05)
+    F.ljus_spot("stralkastare", (-4.5, my + 6.1, 10.6), (3, my - 12, 0), 28000, (0.75, 0.82, 1.0), 7, 0.4, 0.05)
     F.klot("stralkastare_glas", 0.2, (-4.5, my + 6.45, 10.6), F.mat_ljus((0.85, 0.9, 1.0), 40))
     # belysningen på dödsremsan bakom muren: muren och taggtråden blir silhuetter mot ljuset
     for x in (-9, -3, 3, 9):

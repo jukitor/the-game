@@ -695,6 +695,8 @@ def taxi(F, M, namn, plats, rot_z=0.0, sno_tak=0.0, avgaser=True):
     d.append(F.plan(namn + "_plat", (0.36, 0.08), (-2.23, 0, 0.55), M("taxiplat", lambda: F.mat_bild(plat, 0.4)), rot=(math.pi / 2, 0, -math.pi / 2)))
     # avgasrör
     d.append(F.cylinder(namn + "_avgasror", 0.025, 0.3, (-2.15, 0.5, 0.25), F.mat_metall((0.25, 0.22, 0.2), 0.5, 0.4), rot=(0, math.pi / 2, 0), sidor=12))
+    for s in (-1, 1):
+        d.append(F.ljus_punkt(namn + "_bakljus", (-2.35, s * 0.6, 0.72), 4, (1.0, 0.08, 0.03), 0.04))
     if sno_tak:
         d.append(F.klot(namn + "_taksno", 1.0, (-0.15, 0, 1.37), M.sno, skala=(1.0, 0.66, 0.06 * sno_tak)))
     F.koppla(d, g)
@@ -842,7 +844,7 @@ def _gata(F):
     F.dimma((70, 220, 30), (1, 95, 14.8), 0.045, (0.8, 0.84, 0.92), anisotropi=0.35, brus=0.35)
 
     F.kamera((1.4, -6.0, 1.62), (-3.2, 10.0, 2.55), 24)
-    F.exponering(0.6)
+    F.exponering(0.75)
     return {}
 
 
