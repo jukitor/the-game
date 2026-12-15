@@ -1,6 +1,6 @@
 # Spelmotor för textäventyr
 
-En spelmotor för textäventyr på svenska i samma anda som 80-talets Magnetic Scrolls-spel (The Pawn, Guild of Thieves, Corruption): en ordtolkare som förstår korta svenska meningar, pixelbilder med animationer, musik, miljöljud och effekter, repliker som skrivs ut i takt med rösten och en startskärm.
+En spelmotor för textäventyr på svenska i samma anda som 80-talets Magnetic Scrolls-spel (The Pawn, Guild of Thieves, Corruption): en ordtolkare som förstår korta svenska (och engelska) meningar, pixelbilder med animationer eller fotorealistiska renderade bilder, musik, miljöljud och effekter, repliker som skrivs ut i takt med rösten och en startskärm.
 
 Motorn är generisk. Varje äventyr är en konfiguration med egna bilder och ljud, och alla äventyr använder samma motor. En förbättring av motorn kommer alltså alla äventyr till del.
 
@@ -13,6 +13,7 @@ Motorn är generisk. Varje äventyr är en konfiguration med egna bilder och lju
 | Papegojan som visste för mycket (fall 2, klick) | [`aventyr/papegojan/`](aventyr/papegojan/) | [jukitor.github.io/the-game/aventyr/papegojan](https://jukitor.github.io/the-game/aventyr/papegojan/) |
 | Papegojan som visste för mycket (fall 2, text) | [`aventyr/papegojan-text/`](aventyr/papegojan-text/) | [jukitor.github.io/the-game/aventyr/papegojan-text](https://jukitor.github.io/the-game/aventyr/papegojan-text/) |
 | Borgmästarens långkalsonger (fall 3, klick) | [`aventyr/kalsongerna/`](aventyr/kalsongerna/) | [jukitor.github.io/the-game/aventyr/kalsongerna](https://jukitor.github.io/the-game/aventyr/kalsongerna/) |
+| Orfeusakten / The Orpheus File (spionäventyr, klick, svenska och engelska, fotobilder) | [`aventyr/orfeus/`](aventyr/orfeus/) | [jukitor.github.io/the-game/aventyr/orfeus](https://jukitor.github.io/the-game/aventyr/orfeus/) |
 
 Rotens `index.html` skickar vidare till Mopsen som försvann.
 
@@ -25,9 +26,11 @@ motor/                     spelmotorn, gemensam för alla äventyr
   verktyg/
     bygg.py                bygger ett äventyr: data.js, index.html och spel.html
     pixelbild.py           bibliotek för pixelbilder (rityta, palett, dithering, typsnitt, export av animationer)
+    foto.py                bibliotek för fotorealistiska bilder renderade med Blender (scener, material, lager, klickkartor)
     ljudverktyg.py         bibliotek för ljud (MIDI och FluidSynth, signalbehandling, rumsklang, mp3, slingor)
 aventyr/<namn>/            ett äventyr
   aventyr.js               konfigurationen (window.AVENTYR)
+  text/sv.js, text/en.js   språkfiler (valfria), se Flera språk
   bilder/  ljud/           bilder och ljud, med bilddata.json, slingor.json och texttider.json
   verktyg/                 äventyrets egna skript som ritar bilder och skapar ljud
   data.js, index.html, spel.html   byggs av motor/verktyg/bygg.py
@@ -100,6 +103,10 @@ window.AVENTYR = {
 | `texter` | Byter ut motorns standardtexter, t.ex. `ingenUtgang`, `lyssna`, `vanta`, `hjalp`, `spelSlut` (se `TEXTER` i `motor.js`) |
 | `snabbknappar` | `[["Titta", "titta"], ...]` under inmatningsfältet |
 | `ljud` | `{ musik, effektvolym, forladda, miljo: { rum: { slingor: [[fil, volym]], handelser: [[fil, sekunder emellan, volym, villkor]], dampaMusik } } }` |
+| `sprak` | Språken spelet finns på, t.ex. `["sv", "en"]`. Det första är standard. Se Flera språk |
+| `tema` | `"dark"` eller `"light"` tvingar färgtemat (annars följer det webbläsarens inställning) |
+| `bildhojd` | Hur stor del av skärmens höjd bilden får ta (standard 0.36). Fotobilder vill gärna ha mer, t.ex. 0.5 |
+| `effekter` | Bildeffekter i alla rum (se Fotoläget), t.ex. `[{ typ: "korn", mangd: 0.6 }]` |
 
 ### Rum
 
@@ -138,6 +145,8 @@ lada: {
   lasbar: true, lasText: "...",                // läs visar beskrivningen eller lasText
   grupp: "station", plats: "överallt",          // finns i alla rum i gruppen
   vidTa: [{ poang: "kort" }],                  // handlingar när föremålet tas
+  ejTa: true,                                  // inget "Ta" i klickmenyn (t.ex. en taxi eller en person)
+  ejSlapp: true,                               // inget "Släpp" i klickmenyn för något som inte får tappas bort
 }
 ```
 
@@ -190,6 +199,42 @@ Spelet sparas automatiskt i webbläsaren (localStorage) efter varje drag, och n�
 
 Ljudet startar när spelaren klickar på startskärmen eller gör något första gången, eftersom webbläsare inte tillåter ljud innan dess. Kommandona `ljud` och `musik` stänger av och slår på, och valet sparas.
 
+### Fotoläget
+
+I stället för pixelbilder kan ett äventyr ha fotorealistiska bilder som renderas med Blender. `motor/verktyg/foto.py` är ett bibliotek för att bygga 3D-scener med Python (`pip install bpy`): rum, väggar, fönster, dörrar, möbler, böcker, gatlyktor, bilar, figurer, material (puts, tapet, trä, tegel, kullersten, snö, metall, glas, tyg, läder, papper), ljus och volymdimma. En scen är en funktion som sätter en kamera och anropar `rendera()`, som skriver:
+
+- `bilder/<namn>.jpg`, grundbilden (1280 × 800),
+- `bilder/<namn>__<lager>.png`, ett utklipp med mjuk alfakant för varje lager,
+- `bilder/bilddata.json` med `foto: { namn: { fil, bredd, hojd, lager, yta } }`, där `yta` är klickkartan.
+
+Klickytor markeras i 3D med `yta(objekt, "id")` (föremålets id eller `utgang:<riktning>`). Kartan renderas utan ljus, så det som skyms av annat blir inte klickbart. `lager(objekt, "id", dolj=[...])` gör att objekten bara syns i lagret `id`.
+
+- Ett **lager** visas ovanpå grundbilden när föremålet med samma id finns i rummet (och inte bärs), eller när villkoret i rummets `lager: { namn: { flagga: "dorr_oppen" } }` stämmer. Så kan en person gå sin väg eller ett föremål tas, utan att det behövs en ny bild.
+- **Effekter** ritas ovanpå bilden: `rum.effekter: [{ typ, mangd, omrade }]` där `typ` är `sno`, `regn`, `dimma`, `flimmer` (ett lysrör som blinkar) eller `korn` (filmkorn), `mangd` är styrkan (1 är normalt) och `omrade: [x0, y0, x1, y1]` (andelar av bilden) begränsar effekten, t.ex. till utsikten genom ett fönster. Effekterna stängs av för den som har valt minskad rörelse.
+- Se `aventyr/orfeus/verktyg/` för ett exempel: `scener_*.py` bygger scenerna och `rendera.py` renderar dem (`rendera.py lagenhet --snabb` för en snabb provbild).
+
+### Flera språk
+
+Med `sprak: ["sv", "en"]` kan spelet spelas på flera språk. Logiken stannar i `aventyr.js`, och texterna läggs i en språkfil per språk, `text/sv.js` och `text/en.js`, som `bygg.py` laddar före äventyret:
+
+```js
+window.AVENTYRSTEXT = window.AVENTYRSTEXT || {};
+window.AVENTYRSTEXT.en = {
+  titel: "The Orpheus File",
+  rum: { lagenhet: { namn, beskrivning, kortBeskrivning, ord, lukt } },
+  objekt: { vykort: { namn: ["postcard", "card"], kort, beskrivning, klicknamn, oppnaText } },
+  t: { "kittel.anga": "You light the gas ...", "verb.klivpa": ["board", "ride"] },   // texter som aventyr.js pekar på
+  texter: { ingenUtgang: "You can't go that way." },                                  // motorns texter
+  poang: { anga: "steamed off the stamp" },
+  rangar: [[180, "Head of Berlin Station"], [0, "New Boy"]],
+};
+```
+
+- En sträng i `aventyr.js` som börjar med `@` slås upp i språkfilens `t`, t.ex. `"@kittel.anga"`. Det fungerar överallt: i regler, samtal, ledtrådar, resor, startskärm och intro.
+- Rummens och föremålens texter läggs ovanpå `rum` och `objekt` i `aventyr.js`, och `poang` får sina beskrivningar ur språkfilen.
+- Motorns egna texter, ordtolkarens ord (verb, riktningar, prepositioner) och klickmenyn finns på svenska och engelska i `motor.js`. Internt heter verben alltid som på svenska, så reglerna skrivs bara en gång.
+- Spelet startar på webbläsarens språk om det finns, annars på det första. Spelaren byter på startskärmen, i menyn eller med kommandot `språk` (`language`), och valet sparas. En replik kan ha en ljudfil per språk: `<namn>_<språk>.mp3`.
+
 ### Klickläget
 
 Med `lage: "klick"` finns inget inmatningsfält. Spelaren trycker i bilden och väljer i en meny, och varje val blir ett vanligt kommando ("öppna lådan", "ge dollarn till sal") som går genom ordtolkaren och reglerna. Pusslen fungerar alltså likadant i båda lägena. Menyn erbjuder bara allmänna verb för sorten av sak (undersök, ta, öppna, läs, prata med, ge, visa, använd), aldrig lösningen.
@@ -209,6 +254,7 @@ node motor/verktyg/test/svep.js <namn>       # alla menyverb på alla klickbara 
 node motor/verktyg/test/samtal.js <namn>     # varje samtalsnod och varje svar
 node motor/verktyg/test/apa.js <namn>        # slumpspel med tusentals tryck (klickäventyr)
 node aventyr/<namn>/verktyg/klicktest.js      # äventyrets eget genomspelningstest, där det finns
+node aventyr/orfeus/verktyg/texttest.js        # Orfeusakten med textkommandon, på svenska och engelska
 ```
 
 Testerna i webbläsaren kräver Playwright. Claude Code-skillen i `.claude/skills/spelmotor/` beskriver arbetsflödet och lärdomarna för den som bygger nya äventyr.
@@ -219,5 +265,7 @@ Testerna i webbläsaren kräver Playwright. Claude Code-skillen i `.claude/skill
 sudo apt install fluidsynth sox espeak-ng ffmpeg
 pip install pillow numpy scipy mido
 ```
+
+Fotobilderna kräver Blender som Python-modul: `pip install bpy` (en egen venv rekommenderas). En bild tar någon minut att rendera på processorn.
 
 Ljudbanken GeneralUser GS hämtas automatiskt till `.ljudcache/` första gången. Den får användas fritt i musikproduktion, även kommersiellt.

@@ -28,12 +28,23 @@ def las_json(p, standard):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else standard
 
 
+def textfiler(mapp):
+    """Språkfilerna i text/ (text/sv.js, text/en.js ...), i den ordning de ska laddas."""
+    t = mapp / "text"
+    return sorted(t.glob("*.js")) if t.exists() else []
+
+
 def titel(mapp):
-    """Läser äventyrets titel ur aventyr.js (raden titel: "...")."""
-    for rad in (mapp / "aventyr.js").read_text(encoding="utf-8").splitlines():
-        rad = rad.strip()
-        if rad.startswith("titel:"):
-            return rad.split('"')[1]
+    """Läser äventyrets titel ur aventyr.js (raden titel: "..."). Är den en @nyckel
+    hämtas titeln ur den första språkfilen (text/sv.js om den finns)."""
+    filer = [mapp / "aventyr.js"] + sorted(textfiler(mapp), key=lambda f: f.stem != "sv")
+    for fil in filer:
+        for rad in fil.read_text(encoding="utf-8").splitlines():
+            rad = rad.strip()
+            if rad.startswith("titel:"):
+                t = rad.split('"')[1]
+                if not t.startswith("@"):
+                    return t
     return mapp.name
 
 
@@ -78,6 +89,7 @@ def bygg(mapp):
     v = lambda fil: hashlib.sha1(fil.read_bytes()).hexdigest()[:10]
     vcss, vmotor = v(MOTOR / "motor.css"), v(MOTOR / "motor.js")
     vdata, vaventyr = v(mapp / "data.js"), v(mapp / "aventyr.js")
+    texttaggar = "".join(f'<script src="text/{f.name}?v={v(f)}"></script>\n' for f in textfiler(mapp))
     index = f"""<!doctype html>
 <html lang="sv">
 <head>
@@ -88,7 +100,7 @@ def bygg(mapp):
 </head>
 <body>
 <script src="data.js?v={vdata}"></script>
-<script src="aventyr.js?v={vaventyr}"></script>
+{texttaggar}<script src="aventyr.js?v={vaventyr}"></script>
 <script src="../../motor/motor.js?v={vmotor}"></script>
 </body>
 </html>
@@ -98,8 +110,9 @@ def bygg(mapp):
     css = (MOTOR / "motor.css").read_text(encoding="utf-8")
     motor = (MOTOR / "motor.js").read_text(encoding="utf-8")
     aventyr = (mapp / "aventyr.js").read_text(encoding="utf-8")
+    texter = "".join(f"<script>\n{f.read_text(encoding='utf-8')}</script>\n" for f in textfiler(mapp))
     spel = (f"<meta charset=\"utf-8\">\n<title>{t}</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n{TYPSNITT}"
-            f"<style>\n{css}</style>\n<script>\n{datajs}</script>\n<script>\n{aventyr}</script>\n"
+            f"<style>\n{css}</style>\n<script>\n{datajs}</script>\n{texter}<script>\n{aventyr}</script>\n"
             # I den inbakade filen ligger ljuden alltid i ljud/ bredvid sidan
             f"<script>window.AVENTYR && (delete window.AVENTYR.ljudmapp, delete window.AVENTYR.bildmapp); window.AVENTYRSDATA && delete window.AVENTYRSDATA.ljudfiler;</script>\n"
             f"<script>\n{motor}</script>\n")

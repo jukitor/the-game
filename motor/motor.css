@@ -99,16 +99,30 @@ main {
 .logo .under { display: flex; align-items: center; gap: 12px; font-family: var(--font-type); font-style: italic;
   font-size: clamp(1.1rem, min(4.6vw, 3.4vh), 2rem); color: #f1e7cf; }
 .logo .under::before, .logo .under::after { content: ""; width: clamp(24px, 8vw, 64px); height: 1px; background: #c4382e; }
-@media (prefers-reduced-motion: reduce) { .splash img, .logo { animation: none; } .splash { transition: none; } }
+.splash .sprakval { position: absolute; z-index: 2; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  display: flex; justify-content: center; gap: 12px; animation: logoin 2.2s 1.2s ease-out both; }
+.splash .sprakval button { font-family: var(--font-head); text-transform: uppercase; letter-spacing: .14em; font-size: .9rem;
+  color: #efe6d0; background: rgba(5, 7, 11, .45); border: 1px solid rgba(239, 230, 208, .55); border-radius: 2px; padding: 9px 18px; cursor: pointer; }
+.splash .sprakval button[aria-pressed="true"] { border-color: #c4382e; }
+.splash .sprakval button:hover, .splash .sprakval button:focus-visible { background: rgba(196, 56, 46, .35); outline: none; }
+@media (prefers-reduced-motion: reduce) { .splash img, .logo, .splash .sprakval { animation: none; } .splash { transition: none; } }
 /* Bildrutan: pixelbilden skalas upp skarpt, utan utsmetning. */
 .scen { margin: 0; background: #0b0d1a; border-bottom: 2px solid var(--ink); display: flex; justify-content: center; }
 .scen canvas {
   display: block; width: 384px; height: 240px; max-width: 100%; object-fit: contain;
   image-rendering: pixelated; image-rendering: crisp-edges;
 }
+.scen canvas.foto { image-rendering: auto; background: #000; }
+.scen canvas.tona { animation: tona 0.7s ease-out both; }
+@keyframes tona { from { opacity: 0; } to { opacity: 1; } }
+#scenfx { position: absolute; pointer-events: none; }
 .scen canvas.ritar { animation: rita 0.9s steps(24, end) both; }
 @keyframes rita { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: reduce) { .scen canvas.ritar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .scen canvas.foto { image-rendering: auto; background: #000; }
+.scen canvas.tona { animation: tona 0.7s ease-out both; }
+@keyframes tona { from { opacity: 0; } to { opacity: 1; } }
+#scenfx { position: absolute; pointer-events: none; }
+.scen canvas.ritar { animation: none; } }
 footer.input { border-top: 2px solid var(--ink); background: var(--paper); padding-bottom: env(safe-area-inset-bottom, 0px); }
 footer.input .wrap { padding-block: 10px; display: flex; flex-direction: column; gap: 8px; }
 form { display: flex; gap: 8px; align-items: center; }

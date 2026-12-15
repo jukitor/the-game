@@ -9,11 +9,32 @@ function startaSpelmotorn() {
 const A = window.AVENTYR;
 const D = window.AVENTYRSDATA || {};
 if (!A) { document.body.textContent = "Inget äventyr hittades (window.AVENTYR saknas)."; return; }
+if (A.tema) document.documentElement.dataset.theme = A.tema;   // "dark" eller "light": tvingar färgtemat
 
 // ---------------------------------------------------------------------------
-//  Standardtexter. Äventyret kan byta ut vilka som helst via A.texter.
+//  Språk. Ett äventyr kan finnas på flera språk (A.sprak = ["sv", "en"]). Texterna ligger då i
+//  språkfiler (window.AVENTYRSTEXT[sprak]) och i aventyr.js skrivs "@nyckel" där en text ska slås upp.
+//  Motorns egna texter och ordtolkarens ord finns på svenska och engelska.
 // ---------------------------------------------------------------------------
-const TEXTER = Object.assign({
+const SPRAKLISTA = A.sprak || ["sv"];
+const TEXTFILER = window.AVENTYRSTEXT || {};
+const SPRAKNAMN = { sv: "Svenska", en: "English" };
+const A0 = JSON.parse(JSON.stringify(A));     // äventyret som det är skrivet, med @nycklar
+const SPRAKNYCKEL = (A.id || "aventyr") + "-sprak";
+let SPRAK = (() => {
+  let s = null;
+  try { s = new URLSearchParams(location.search).get("lang") || localStorage.getItem(SPRAKNYCKEL); } catch (e) {}
+  if (s && SPRAKLISTA.includes(s)) return s;
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2).toLowerCase();
+  if (SPRAKLISTA.includes(nav)) return nav;
+  if (nav !== "sv" && SPRAKLISTA.includes("en")) return "en";
+  return SPRAKLISTA[0];
+})();
+
+// ---------------------------------------------------------------------------
+//  Standardtexter. Äventyret kan byta ut vilka som helst via A.texter (eller texter i språkfilen).
+// ---------------------------------------------------------------------------
+const MOTORTEXTER = { sv: {
   tomtKommando: "Ursäkta?",
   okantOrd: 'Jag förstår inte ordet "{ord}". Skriv HJÄLP för exempel på kommandon.',
   okantObjekt: 'Ordet "{ord}" känner jag inte till. Försök med något annat.',
@@ -100,52 +121,282 @@ const TEXTER = Object.assign({
   spelSlutKlick: "Spelet är slut. Välj Börja om i menyn för att spela igen.",
   ljudAvKlick: "Ljudet är avstängt. Du kan slå på det igen under Meny.",
   bilderAvKlick: "Bilderna är avstängda.",
-}, A.texter || {});
-// I klickläget används <namn>Klick i stället för <namn>, utom när äventyret självt har bytt ut <namn> men inte <namn>Klick
-if (A.lage === "klick") for (const k of Object.keys(TEXTER)) {
-  const bas = k.slice(0, -5), egna = A.texter || {};
-  if (k.endsWith("Klick") && k !== "hjalpKlick" && !(egna[bas] !== undefined && egna[k] === undefined)) TEXTER[bas] = TEXTER[k];
+},
+en: {
+  tomtKommando: "Pardon?",
+  okantOrd: 'I don\'t know the word "{ord}". Type HELP for examples of commands.',
+  okantObjekt: 'I don\'t know what "{ord}" is. Try something else.',
+  inteHar: "You can't see that here.",
+  sagVad: "You need to say what you mean.",
+  ingenUtgang: ["You can't go that way."],
+  gaVart: "Where do you want to go? Try UP, DOWN, IN or OUT.",
+  harFinns: "There is {lista} here.",
+  och: "and",
+  taget: "Taken.",
+  tagetLista: "{Objekt}: taken.",
+  redanBuren: "You already have that.",
+  taPerson: "That would be inappropriate.",
+  taFast: "It won't budge.",
+  taIngetAtt: "There is nothing here worth taking.",
+  slappt: "Dropped.",
+  harInte: "You don't have that.",
+  barPa: "You are carrying {lista}.",
+  barInget: "You are carrying nothing.",
+  iDenLigger: "Inside is {lista}.",
+  denArTom: "It is empty.",
+  stangd: "It is closed.",
+  redanOppen: "It is already open.",
+  oppnad: "You open {objekt}.",
+  kanInteOppna: "That can't be opened.",
+  stangdNu: "You close {objekt}.",
+  kanInteStanga: "That can't be closed.",
+  stangVad: "What do you want to close?",
+  ingetAttLasa: "There is nothing to read on it.",
+  letarRunt: "You search around, but find nothing you haven't already seen.",
+  geVem: "Who do you want to give it to?",
+  geIngen: "Nobody here seems interested.",
+  visaIngen: "There is nobody here to show it to.",
+  visaReaktion: "No reaction.",
+  prataSjalv: "You talk to yourself for a while.",
+  prataInget: "You get no answer.",
+  lyssna: "You hear nothing in particular.",
+  lukta: "You smell nothing in particular.",
+  at: "That is not for eating.",
+  klappa: "It does not want to be patted.",
+  taPaSig: "You can't wear that.",
+  anvand: "You can't think how that would work.",
+  hjalpKlick: [
+    "Tap things in the picture to see what you can do with them. What you carry is shown below the text. Tap an item there to examine it, use it or give it away.",
+    "Tap an empty part of the picture to look around again. Under MENU you will find hints, score, saving, sound, language and help.",
+  ],
+  ejMojligt: "You can't do that.",
+  vanta: ["Time passes."],
+  mataMed: "What do you want to feed it with?",
+  spelSlut: "The game is over. Type RESTART to play again, or SCORE to see how you did.",
+  poangOkade: "[Your score went up by {n}.]",
+  poangRapport: "You have {poang} out of a possible {max} points after {drag} moves.",
+  poangHittills: "So far you have {lista}.",
+  rang: "Rank: {rang}.",
+  slutsummering: "You scored {poang} out of a possible {max} points in {drag} moves.",
+  ledtrad: "Hint: {text}",
+  sparat: "Game saved.",
+  kanInteSpara: "The game could not be saved here. The browser does not allow storage on this page.",
+  ingetSparat: "There is no saved game.",
+  laddat: "Saved game loaded.",
+  kanInteLadda: "The saved game could not be loaded.",
+  tillbaka: "You are back in the game.",
+  omstartRubrik: "Start again?",
+  omstartFraga: "Everything you have done so far will be lost and the game starts from the beginning. A game you saved with Save is kept.",
+  omstartJa: "Start again", omstartNej: "Keep playing",
+  omstartAvbruten: "You carry on where you are.",
+  fortsatter: "You continue where you left off last time. To start again from the beginning, type RESTART.",
+  fortsatterKlick: "You continue where you left off last time. To start again from the beginning, choose Start again in the menu.",
+  bilderPa: "Pictures are on.",
+  bilderAv: "Pictures are off. Type PICTURES to turn them on again.",
+  ljudPa: "Sound is on.",
+  ljudAv: "Sound is off. Type SOUND to turn it on again.",
+  musikPa: "Music is on.",
+  musikAv: "Music is off. Ambient sounds and effects can still be heard.",
+  ljudknappPa: "Sound on", ljudknappAv: "Sound off",
+  inmatning: "Type what you want to do…",
+  hjalp: [
+    "You play by typing what you want to do, in short English sentences. Usually a verb is enough, sometimes followed by what or who it concerns.",
+    "LOOK (or L): look around\nEXAMINE something (or X): look more closely\nTAKE, DROP, OPEN, READ: handle things\nTALK TO, GIVE, SHOW: deal with people\nUP, DOWN, IN, OUT: go somewhere\nINVENTORY (or I): see what you carry",
+    "Examine what you see and talk to the people you meet. If you get stuck, type HINT.",
+  ],
+  hjalpOvrigt: "Other: SCORE, HINT, PICTURES (on/off), SOUND (on/off), MUSIC (on/off), SAVE, LOAD, RESTART, LANGUAGE. Arrow up recalls the last command.",
+  spelSlutKlick: "The game is over. Choose Start again in the menu to play again.",
+  ljudAvKlick: "Sound is off. You can turn it on again under Menu.",
+  bilderAvKlick: "Pictures are off.",
+} };
+// Texter för gränssnittet (menyer, knappar, statusrad), per språk
+Object.assign(MOTORTEXTER.sv, {
+  status: "Poäng {poang}/{max} · Drag {drag}", meny: "☰ Meny", menyRubrik: "Meny",
+  mLedtrad: "Ledtråd", mPoang: "Poäng", mSpara: "Spara", mLadda: "Ladda sparat spel", mLjudAv: "Stäng av ljudet", mLjudPa: "Slå på ljudet",
+  mMusikAv: "Stäng av musiken", mMusikPa: "Slå på musiken", mHjalp: "Hjälp", mOmstart: "Börja om", mSprak: "Language: English",
+  vUndersok: "Undersök", vGa: "Gå {riktning}", vPrata: "Prata med", vTa: "Ta", vTaSak: "Ta {sak}", vOppna: "Öppna", vStang: "Stäng", vLas: "Läs",
+  vGe: "Ge …", vVisa: "Visa …", vGeVad: "Ge vad till {namn}?", vVisaVad: "Visa vad för {namn}?", vAk: "Åk till {station}",
+  vAnvand: "Använd …", vAnvandPa: "Använd {namn} på vad?", vSlapp: "Släpp", vGeTill: "Ge till …", vGeTillVem: "Ge {namn} till vem?",
+  vVisaFor: "Visa för …", vVisaForVem: "Visa {namn} för vem?",
+  duBar: "Du bär:", duBarInget: "Du bär ingenting.", gaRubrik: "Gå:", akRubrik: "Åk till:",
+  bildAria: "Bild: {namn}", sakerAria: "Saker du kan trycka på", svarAria: "Vad svarar du?", splashAria: "{titel}. Klicka för att börja spela.",
+  sprakBytt: "Språket är nu svenska.",
+});
+Object.assign(MOTORTEXTER.en, {
+  status: "Score {poang}/{max} · Moves {drag}", meny: "☰ Menu", menyRubrik: "Menu",
+  mLedtrad: "Hint", mPoang: "Score", mSpara: "Save", mLadda: "Load saved game", mLjudAv: "Turn sound off", mLjudPa: "Turn sound on",
+  mMusikAv: "Turn music off", mMusikPa: "Turn music on", mHjalp: "Help", mOmstart: "Start again", mSprak: "Språk: svenska",
+  vUndersok: "Examine", vGa: "Go {riktning}", vPrata: "Talk to", vTa: "Take", vTaSak: "Take {sak}", vOppna: "Open", vStang: "Close", vLas: "Read",
+  vGe: "Give …", vVisa: "Show …", vGeVad: "Give what to {namn}?", vVisaVad: "Show what to {namn}?", vAk: "Travel to {station}",
+  vAnvand: "Use …", vAnvandPa: "Use {namn} on what?", vSlapp: "Drop", vGeTill: "Give to …", vGeTillVem: "Give {namn} to whom?",
+  vVisaFor: "Show to …", vVisaForVem: "Show {namn} to whom?",
+  duBar: "You carry:", duBarInget: "You carry nothing.", gaRubrik: "Go:", akRubrik: "Travel to:",
+  bildAria: "Picture: {namn}", sakerAria: "Things you can tap", svarAria: "What do you answer?", splashAria: "{titel}. Click to start playing.",
+  sprakBytt: "The language is now English.",
+});
+const TEXTER = {};
+function byggTexter() {
+  for (const k of Object.keys(TEXTER)) delete TEXTER[k];
+  Object.assign(TEXTER, MOTORTEXTER.sv, MOTORTEXTER[SPRAK] || {}, A.texter || {});
+  // I klickläget används <namn>Klick i stället för <namn>, utom när äventyret självt har bytt ut <namn> men inte <namn>Klick
+  if (A.lage === "klick") for (const k of Object.keys(TEXTER)) {
+    const bas = k.slice(0, -5), egna = A.texter || {};
+    if (k.endsWith("Klick") && k !== "hjalpKlick" && !(egna[bas] !== undefined && egna[k] === undefined)) TEXTER[bas] = TEXTER[k];
+  }
 }
 
 // ---------------------------------------------------------------------------
-//  Svenska: riktningar, utfyllnadsord och verb
+//  Ordtolkarens ord per språk: riktningar, utfyllnadsord, verb och prepositioner.
+//  Verbens kanoniska namn är alltid de svenska (titta, undersök, ge …), så att reglerna fungerar på alla språk.
 // ---------------------------------------------------------------------------
-const RIKTNINGAR = {
-  n: "n", norr: "n", nord: "n", s: "s", söder: "s", syd: "s", ö: "ö", öster: "ö", öst: "ö", o: "ö",
-  v: "v", väster: "v", väst: "v", upp: "upp", uppåt: "upp", ner: "ner", nedåt: "ner", ned: "ner",
-  in: "in", innanför: "in", ut: "ut", utåt: "ut", ute: "ut",
+const ORD = {
+  sv: {
+    riktningar: {
+      n: "n", norr: "n", nord: "n", s: "s", söder: "s", syd: "s", ö: "ö", öster: "ö", öst: "ö", o: "ö",
+      v: "v", väster: "v", väst: "v", upp: "upp", uppåt: "upp", ner: "ner", nedåt: "ner", ned: "ner",
+      in: "in", innanför: "in", ut: "ut", utåt: "ut", ute: "ut",
+    },
+    riktningsord: { n: "norr", s: "söder", ö: "öster", v: "väster", upp: "upp", ner: "ner", in: "in", ut: "ut" },
+    riktningsnamn: { n: "norrut", s: "söderut", ö: "österut", v: "västerut", upp: "upp", ner: "ner", in: "in", ut: "ut" },
+    utfyllnad: ["den", "det", "de", "en", "ett", "min", "mitt", "mina", "lite", "the", "och", "så", "sedan", "då", "försiktigt", "snabbt"],
+    verb: {
+      titta: ["titta", "t", "se", "beskriv", "kolla"],
+      undersök: ["undersök", "u", "granska", "studera", "inspektera", "betrakta"],
+      sök: ["sök", "leta", "rota", "känn"],
+      "ta på": ["ta på"],
+      ta: ["ta", "plocka", "hämta", "grip", "lyft", "bär"],
+      släpp: ["släpp", "lägg", "ställ", "kasta"],
+      inventarie: ["i", "inv", "inventarie", "inventering", "ägodelar", "fickor"],
+      öppna: ["öppna"], stäng: ["stäng"], läs: ["läs"],
+      lyssna: ["lyssna", "spela", "tryck"],
+      ge: ["ge", "erbjud", "räck"], mata: ["mata"], visa: ["visa"],
+      prata: ["prata", "tala", "fråga", "säg", "hälsa", "förhör"],
+      ät: ["ät", "smaka"], klappa: ["klappa", "kela"],
+      vänta: ["vänta", "z"], lukta: ["lukta", "nosa", "bli"],
+      gå: ["gå", "spring", "promenera", "kliv", "kryp"],
+      använd: ["använd", "använda", "nyttja"],
+      åk: ["åk", "res"],
+    },
+    meta: {
+      hjälp: ["hjälp", "help", "?", "instruktioner"], ledtråd: ["ledtråd", "tips", "hint"], poäng: ["poäng", "score", "status"],
+      spara: ["spara", "save"], ladda: ["ladda", "load", "återställ"], bild: ["bild", "bilder"], ljud: ["ljud"], musik: ["musik"],
+      omstart: ["omstart", "restart", "börja om"], språk: ["språk", "language", "english", "engelska"],
+    },
+    prep: {
+      tittaPa: ["på"], tittaI: ["i", "under"], sok: ["i", "igenom", "genom", "efter", "på"], taUpp: ["upp"], slappNer: ["ner"],
+      slappI: ["i", "på"], lyssna: ["på", "av", "upp"], ge: ["till", "åt", "för"], mata: ["med"], visa: ["för", "till", "åt"],
+      prata: ["med", "till", "på"], prataOm: ["om"], anvand: ["på", "med", "i", "till", "mot"], ak: "till", alla: ["allt", "alla", "allting"],
+    },
+    kommando: {
+      titta: "titta", undersok: "undersök {a}", prata: "prata med {a}", ta: "ta {a}", oppna: "öppna {a}", stang: "stäng {a}",
+      las: "läs {a}", ge: "ge {a} till {b}", visa: "visa {a} för {b}", anvand: "använd {a} på {b}", slapp: "släpp {a}", ak: "åk till {a}",
+      ledtrad: "ledtråd", poang: "poäng", spara: "spara", ladda: "ladda", ljud: "ljud", musik: "musik", hjalp: "hjälp", omstart: "omstart",
+    },
+  },
+  en: {
+    riktningar: {
+      n: "n", north: "n", s: "s", south: "s", e: "ö", east: "ö", ö: "ö", w: "v", west: "v", v: "v",
+      u: "upp", up: "upp", upp: "upp", upstairs: "upp", d: "ner", down: "ner", ner: "ner", downstairs: "ner",
+      in: "in", inside: "in", enter: "in", out: "ut", outside: "ut", ut: "ut", exit: "ut", leave: "ut",
+    },
+    riktningsord: { n: "north", s: "south", ö: "east", v: "west", upp: "up", ner: "down", in: "in", ut: "out" },
+    riktningsnamn: { n: "north", s: "south", ö: "east", v: "west", upp: "up", ner: "down", in: "inside", ut: "outside" },
+    utfyllnad: ["the", "a", "an", "my", "some", "this", "that", "carefully", "quickly", "then", "and"],
+    verb: {
+      titta: ["look", "l"],
+      undersök: ["examine", "x", "inspect", "study", "check", "look at"],
+      sök: ["search", "rummage", "feel"],
+      "ta på": ["wear", "put on"],
+      ta: ["take", "get", "grab", "pick up", "pick", "lift", "carry"],
+      släpp: ["drop", "put down", "put", "leave", "place", "throw"],
+      inventarie: ["i", "inv", "inventory", "pockets"],
+      öppna: ["open"], stäng: ["close", "shut"], läs: ["read"],
+      lyssna: ["listen", "play", "press"],
+      ge: ["give", "offer", "hand"], mata: ["feed"], visa: ["show"],
+      prata: ["talk", "speak", "ask", "say", "greet", "question"],
+      ät: ["eat", "taste"], klappa: ["pat", "pet", "stroke"],
+      vänta: ["wait", "z"], lukta: ["smell", "sniff"],
+      gå: ["go", "walk", "run", "climb", "crawl"],
+      använd: ["use", "apply"],
+      åk: ["travel", "ride", "drive"],
+    },
+    meta: {
+      hjälp: ["help", "?", "instructions"], ledtråd: ["hint", "hints", "clue"], poäng: ["score", "status"],
+      spara: ["save"], ladda: ["load", "restore"], bild: ["pictures", "picture", "images"], ljud: ["sound"], musik: ["music"],
+      omstart: ["restart", "start again"], språk: ["language", "språk", "svenska", "swedish"],
+    },
+    prep: {
+      tittaPa: ["at"], tittaI: ["in", "inside", "under"], sok: ["in", "through", "for", "on", "at"], taUpp: ["up"], slappNer: ["down"],
+      slappI: ["in", "on", "into"], lyssna: ["to", "at"], ge: ["to"], mata: ["with"], visa: ["to"],
+      prata: ["to", "with"], prataOm: ["about"], anvand: ["on", "with", "in", "at", "to"], ak: "to", alla: ["all", "everything"],
+    },
+    kommando: {
+      titta: "look", undersok: "examine {a}", prata: "talk to {a}", ta: "take {a}", oppna: "open {a}", stang: "close {a}",
+      las: "read {a}", ge: "give {a} to {b}", visa: "show {a} to {b}", anvand: "use {a} on {b}", slapp: "drop {a}", ak: "travel to {a}",
+      ledtrad: "hint", poang: "score", spara: "save", ladda: "load", ljud: "sound", musik: "music", hjalp: "help", omstart: "restart",
+    },
+  },
 };
-const UTFYLLNAD = new Set(["den", "det", "de", "en", "ett", "min", "mitt", "mina", "lite", "the", "och", "så", "sedan", "då", "försiktigt", "snabbt"]);
-// Motorns verb: kanoniskt namn -> ord som betyder samma sak. Äventyret kan lägga till egna verb och ord.
-const MOTORVERB = {
-  titta: ["titta", "t", "se", "beskriv", "kolla"],
-  undersök: ["undersök", "u", "granska", "studera", "inspektera", "betrakta"],
-  sök: ["sök", "leta", "rota", "känn"],
-  "ta på": ["ta på"],
-  ta: ["ta", "plocka", "hämta", "grip", "lyft", "bär"],
-  släpp: ["släpp", "lägg", "ställ", "kasta"],
-  inventarie: ["i", "inv", "inventarie", "inventering", "ägodelar", "fickor"],
-  öppna: ["öppna"], stäng: ["stäng"], läs: ["läs"],
-  lyssna: ["lyssna", "spela", "tryck"],
-  ge: ["ge", "erbjud", "räck"], mata: ["mata"], visa: ["visa"],
-  prata: ["prata", "tala", "fråga", "säg", "hälsa", "förhör"],
-  ät: ["ät", "smaka"], klappa: ["klappa", "kela"],
-  vänta: ["vänta", "z"], lukta: ["lukta", "nosa", "bli"],
-  gå: ["gå", "spring", "promenera", "kliv", "kryp"],
-  använd: ["använd", "använda", "nyttja"],
-};
-const VERB = {};   // ord -> kanoniskt verb (två ord före ett)
+const RIKTNINGAR = {}, VERB = {}, META = {}, P = {}, KOMMANDO = {}, RIKTNINGSORD = {}, RIKTNINGSNAMN = {};
+const UTFYLLNAD = new Set();
+const fyllI = (mal, kalla) => { for (const k of Object.keys(mal)) delete mal[k]; Object.assign(mal, kalla); };
 function laggTillVerb(tabell) {
-  for (const [kanon, ord] of Object.entries(tabell)) for (const o of ord) VERB[o] = kanon;
+  for (const [kanon, ord] of Object.entries(tabell)) for (const o of somLista(ord)) VERB[o] = kanon;
 }
-laggTillVerb(MOTORVERB);
-laggTillVerb(A.verb || {});
-if (A.resor) laggTillVerb({ "åk": A.resor.verb || ["åk", "res"] });
-const META = {
-  hjälp: ["hjälp", "help", "?", "instruktioner"], ledtråd: ["ledtråd", "tips", "hint"], poäng: ["poäng", "score", "status"],
-  spara: ["spara", "save"], ladda: ["ladda", "load", "återställ"], bild: ["bild", "bilder"], ljud: ["ljud"], musik: ["musik"],
-  omstart: ["omstart", "restart", "börja om"],
-};
+function byggOrd() {
+  const O = ORD[SPRAK] || ORD.sv;
+  fyllI(RIKTNINGAR, O.riktningar); fyllI(META, O.meta); fyllI(P, O.prep); fyllI(KOMMANDO, O.kommando);
+  fyllI(RIKTNINGSORD, O.riktningsord); fyllI(RIKTNINGSNAMN, O.riktningsnamn);
+  UTFYLLNAD.clear(); O.utfyllnad.forEach(o => UTFYLLNAD.add(o));
+  fyllI(VERB, {});
+  laggTillVerb(O.verb);
+  laggTillVerb(A.verb || {});
+  if (A.resor && A.resor.verb) laggTillVerb({ "åk": A.resor.verb });
+}
+const kommando = (namn, a, b) => KOMMANDO[namn].replace("{a}", a || "").replace("{b}", b || "");
+
+// Slår upp "@nyckel" i språkfilerna (det valda språket, annars det första)
+function slaUpp(nyckel) {
+  const T = TEXTFILER[SPRAK] || {}, F = TEXTFILER[SPRAKLISTA[0]] || {};
+  if (T.t && nyckel in T.t) return T.t[nyckel];
+  if (F.t && nyckel in F.t) return F.t[nyckel];
+  console.warn("Text saknas:", nyckel);
+  return "[" + nyckel + "]";
+}
+function los(v) {
+  if (typeof v === "string") return v.charCodeAt(0) === 64 && v.length > 1 && !v.includes(" ") ? los(slaUpp(v.slice(1))) : v;
+  if (Array.isArray(v)) return v.map(los);
+  if (v && typeof v === "object") { const ut = {}; for (const [k, x] of Object.entries(v)) ut[k] = los(x); return ut; }
+  return v;
+}
+// Bygger om äventyret (på plats, så att alla referenser till A.rum, A.objekt osv. gäller) för det valda språket.
+// Rummens och föremålens texter kan också stå direkt i språkfilen: rum.<id>.<fält> och objekt.<id>.<fält>.
+function tillampaSprak() {
+  const T = TEXTFILER[SPRAK] || {}, F = TEXTFILER[SPRAKLISTA[0]] || {};
+  for (const [k, v] of Object.entries(A0)) {
+    if (k === "rum" || k === "objekt" || k === "poang") continue;
+    A[k] = los(JSON.parse(JSON.stringify(v)));
+  }
+  for (const k of ["intro", "startskarm", "rangar", "titel"]) if (T[k] !== undefined || F[k] !== undefined) A[k] = los(T[k] !== undefined ? T[k] : F[k]);
+  A.texter = los(Object.assign({}, A0.texter || {}, T.texter || {}));
+  for (const del of ["rum", "objekt"]) {
+    for (const [id, v] of Object.entries(A0[del] || {})) {
+      const ny = los(Object.assign({}, JSON.parse(JSON.stringify(v)), (F[del] || {})[id] || {}, (T[del] || {})[id] || {}));
+      const mal = A[del][id];
+      for (const k of Object.keys(mal)) delete mal[k];
+      Object.assign(mal, ny);
+    }
+  }
+  for (const [k, v] of Object.entries(A0.poang || {})) {
+    const besk = ((T.poang || {})[k]) || ((F.poang || {})[k]) || v[1];
+    A.poang[k] = [v[0], los(besk)];
+  }
+  if (typeof document !== "undefined") document.documentElement.lang = SPRAK;
+  byggTexter();
+  byggOrd();
+}
+const somLista = v => Array.isArray(v) ? v : [v];
+tillampaSprak();
 
 // ---------------------------------------------------------------------------
 //  Spelets tillstånd
@@ -168,7 +419,7 @@ const sk = A.startskarm;
 const bildvag = p => A.bildmapp && p.startsWith("bilder/") ? A.bildmapp + p.slice(7) : p;
 document.title = A.titel;
 document.body.insertAdjacentHTML("afterbegin", `
-${sk ? `<div class="splash" id="splash" role="button" tabindex="0" aria-label="${esc(A.titel)}. Klicka för att börja spela.">
+${sk ? `<div class="splash" id="splash" role="button" tabindex="0" aria-label="${esc(mall(TEXTER.splashAria, { titel: A.titel }))}">
   <picture>${sk.bildStaende ? `<source media="(orientation: portrait)" srcset="${esc(bildvag(sk.bildStaende))}">` : ""}
     <img src="${esc(bildvag(sk.bild))}" alt="${esc(sk.alt || "")}"></picture>
   ${sk.regn ? `<canvas id="splashregn" aria-hidden="true"></canvas>` : ""}
@@ -307,7 +558,6 @@ function listaInnehall(c) {
 // ---------------------------------------------------------------------------
 //  Villkor
 // ---------------------------------------------------------------------------
-const somLista = v => Array.isArray(v) ? v : [v];
 function uppfyllt(om, ctx = {}) {
   if (!om) return true;
   if (Array.isArray(om)) return om.every(o => uppfyllt(o, ctx));
@@ -487,7 +737,7 @@ function resa(fras) {
   }
   if (!fras) { out(T.vart); return; }
   const p = " " + fras + " ";
-  const mal = Object.keys(R.stationer).find(id => R.stationer[id].ord.some(w => p.includes(" " + w + " ")));
+  const mal = Object.keys(R.stationer).find(id => uppfyllt(R.stationer[id].om) && R.stationer[id].ord.some(w => p.includes(" " + w + " ")));
   if (!mal) { out(T.okand); return; }
   if (mal === S.room) { out(T.redanHar); return; }
   out(valj(R.resetexter));
@@ -495,6 +745,7 @@ function resa(fras) {
   out(mall(T.avstigning, { station: R.stationer[mal].namn }), "sys");
   S.room = mal;
   titta(true);
+  vidIntrade();
 }
 
 // ---------------------------------------------------------------------------
@@ -514,8 +765,8 @@ function verb(ctx, standard) {
 }
 const V = {
   titta(ord) {
-    if (ord[0] === "på") return V.undersök(ord.slice(1));
-    if (ord[0] === "i" || ord[0] === "under") return V.sök(ord.slice(1));
+    if (P.tittaPa.includes(ord[0])) return V.undersök(ord.slice(1));
+    if (P.tittaI.includes(ord[0])) return V.sök(ord.slice(1));
     if (rensa(ord)) return V.undersök(ord);
     verb({ verb: "titta" }, titta);
   },
@@ -530,7 +781,7 @@ const V = {
     });
   },
   sök(ord) {
-    const fras = rensa(ord.filter(x => !["i", "igenom", "genom", "efter", "på"].includes(x)));
+    const fras = rensa(ord.filter(x => !P.sok.includes(x)));
     const id = hitta(fras);
     if (!id) return out(TEXTER.letarRunt);
     verb({ verb: "sök", objekt: id, fras }, () => {
@@ -539,8 +790,8 @@ const V = {
     });
   },
   ta(ord) {
-    const fras = rensa(ord.filter(x => x !== "upp"));
-    if (/\b(allt|alla|allting)\b/.test(fras)) {
+    const fras = rensa(ord.filter(x => !P.taUpp.includes(x)));
+    if (fras.split(" ").some(x => P.alla.includes(x))) {
       const saker = iNarheten().filter(id => !bar(id) && !OBJ[id].fast && !OBJ[id].person);
       if (!saker.length) return out(TEXTER.taIngetAtt);
       saker.forEach(id => { out(mall(TEXTER.tagetLista, { objekt: id })); gor(OBJ[id].vidTa, { objekt: id }); S.loc[id] = "spelare"; });
@@ -562,8 +813,8 @@ const V = {
     verb({ verb: "ta på", objekt: id, fras }, () => out(TEXTER.taPaSig));
   },
   släpp(ord) {
-    let r = rensa(ord); if (r.startsWith("ner ")) r = r.slice(4);
-    const fras = delaVid(r.split(" "), ["i", "på"])[0];
+    let r = rensa(ord); const f0 = r.split(" ")[0]; if (P.slappNer.includes(f0)) r = r.slice(f0.length + 1);
+    const fras = delaVid(r.split(" "), P.slappI)[0];
     const id = hitta(fras);
     if (!id) return inteHar(fras);
     if (!bar(id)) return out(TEXTER.harInte);
@@ -606,11 +857,11 @@ const V = {
     });
   },
   lyssna(ord) {
-    const fras = rensa(ord.filter(x => !["på", "av", "upp"].includes(x)));
+    const fras = rensa(ord.filter(x => !P.lyssna.includes(x)));
     verb({ verb: "lyssna", objekt: hitta(fras), fras }, () => out(text(TEXTER.lyssna)));
   },
   ge(ord, rad, delar) {
-    const [a, b] = delar || delaVid(ord, ["till", "åt", "för"]);
+    const [a, b] = delar || delaVid(ord, P.ge);
     const id = hitta(a);
     if (!id) return inteHar(a);
     if (!bar(id)) return out(TEXTER.harInte);
@@ -619,12 +870,12 @@ const V = {
     verb({ verb: "ge", objekt: id, mottagare: t, fras: a }, () => out(TEXTER.geIngen));
   },
   mata(ord) {
-    const [vem, med] = delaVid(ord, ["med"]);
+    const [vem, med] = delaVid(ord, P.mata);
     if (!med) return out(TEXTER.mataMed);
     V.ge([], null, [med, vem]);
   },
   visa(ord) {
-    const [a, b] = delaVid(ord, ["för", "till", "åt"]);
+    const [a, b] = delaVid(ord, P.visa);
     const id = hitta(a);
     if (!id) return inteHar(a);
     if (!bar(id)) return out(TEXTER.harInte);
@@ -633,7 +884,7 @@ const V = {
     verb({ verb: "visa", objekt: id, mottagare: t, fras: a }, () => out(TEXTER.visaReaktion));
   },
   prata(ord) {
-    const fras = delaVid(ord, ["med", "till", "på"])[1] || rensa(ord.filter(x => x !== "om"));
+    const fras = delaVid(ord, P.prata)[1] || rensa(ord.filter(x => !P.prataOm.includes(x)));
     const t = hitta(fras) || gissaPerson();
     if (!t || !OBJ[t].person) return out(TEXTER.prataSjalv);
     verb({ verb: "prata", objekt: t, mottagare: t, fras }, () => out(TEXTER.prataInget));
@@ -645,7 +896,7 @@ const V = {
   },
   // "använd dyrken på dörren": äventyrets regler bestämmer vad som händer
   använd(ord) {
-    const [a, b] = delaVid(ord, ["på", "med", "i", "till", "mot"]);
+    const [a, b] = delaVid(ord, P.anvand);
     const id = hitta(a);
     if (!id) return inteHar(a);
     const t = b ? hitta(b) : null;
@@ -659,7 +910,7 @@ const V = {
   vänta() { verb({ verb: "vänta" }, () => out(valj(TEXTER.vanta))); },
   lukta() { verb({ verb: "lukta" }, () => out(text(RUM[S.room].lukt || TEXTER.lukta))); },
   gå(ord) { gaTill(ord); },
-  åk(ord, rad) { const m = rad.match(/\btill\b (.+)$/); resa(m ? m[1] : ""); },
+  åk(ord, rad) { const m = rad.match(new RegExp("\\b" + P.ak + "\\b (.+)$")); resa(m ? m[1] : rensa(ord || [])); },
 };
 // Verb som bara äventyret känner till: regler, annars "Det går inte."
 function egetVerb(kanon, ord) {
@@ -678,7 +929,7 @@ function utfor(rad, intern = false) {
   const w = s.split(" ");
   // Metakommandon räknas inte som drag
   if (!intern) {
-    for (const [m, ord] of Object.entries(META)) if (ord.includes(w[0]) || ord.includes(s)) return meta(m);
+    for (const [m, ord] of Object.entries(META)) if (ord.includes(w[0]) || ord.includes(s)) return meta(m, s);
     if (S.over) return out(TEXTER.spelSlut, "sys");
     S.moves++;
     raknaDrag = true;
@@ -700,7 +951,7 @@ function utfor(rad, intern = false) {
 // ---------------------------------------------------------------------------
 //  Metakommandon: hjälp, ledtråd, poäng, spara, ladda, bild, ljud, omstart
 // ---------------------------------------------------------------------------
-function meta(m) {
+function meta(m, rad) {
   switch (m) {
     case "hjälp":
       if (klicklage) { TEXTER.hjalpKlick.forEach(t => out(t)); return; }
@@ -713,7 +964,34 @@ function meta(m) {
     case "ljud": { const pa = Ljud.vaxlaLjud(); visaLjudknapp(); return out(pa ? TEXTER.ljudPa : TEXTER.ljudAv, "sys"); }
     case "musik": { const pa = Ljud.vaxlaMusik(); return out(pa ? TEXTER.musikPa : TEXTER.musikAv, "sys"); }
     case "omstart": return fragaOmstart();
+    case "språk": {
+      const w = (rad || "").split(" ").pop();
+      return bytSprak(["english", "engelska"].includes(w) ? "en" : ["svenska", "swedish"].includes(w) ? "sv" : null);
+    }
   }
+}
+// Byter språk mitt i spelet (eller till ett visst språk). Tillståndet är detsamma på alla språk.
+function bytSprak(till, tyst) {
+  if (SPRAKLISTA.length < 2) return;
+  const i = SPRAKLISTA.indexOf(SPRAK);
+  SPRAK = till && SPRAKLISTA.includes(till) ? till : SPRAKLISTA[(i + 1) % SPRAKLISTA.length];
+  try { localStorage.setItem(SPRAKNYCKEL, SPRAK); } catch (e) {}
+  tillampaSprak();
+  uppdateraGranssnitt();
+  if (tyst) return;
+  out(TEXTER.sprakBytt, "sys");
+  titta();
+}
+function uppdateraGranssnitt() {
+  document.title = A.titel;
+  const t = document.querySelector("header.status .title"); if (t) t.textContent = A.titel;
+  const mk = document.getElementById("menyknapp"); if (mk) mk.textContent = TEXTER.meny;
+  input.placeholder = TEXTER.inmatning;
+  samtalsval.setAttribute("aria-label", TEXTER.svarAria);
+  if (omstartDialog) { omstartDialog.remove(); omstartDialog = null; }
+  scen.senaste = "";
+  visaLjudknapp();
+  uppdateraStatus();
 }
 function ledtrad() {
   const l = (A.ledtradar || []).find(x => uppfyllt(x.om));
@@ -803,7 +1081,7 @@ function uppdateraStatus() {
   uppdateraScen();
   Ljud.miljo(S.room);
   document.getElementById("where").textContent = RUM[S.room].namn;
-  document.getElementById("nums").textContent = `Poäng ${S.score}/${MAX} · Drag ${S.moves}`;
+  document.getElementById("nums").textContent = mall(TEXTER.status);
   uppdateraAgodelar();
   ritaSamtalsval();
   autospara();
@@ -815,7 +1093,8 @@ function uppdateraStatus() {
 function replik(h) {
   const el = out("", "replik pratar");
   const omgang = spelOmgang;
-  const delar = (D.texttider || {})[h.replik] || [];
+  const tt = D.texttider || {}, rnamn = tt[h.replik + "_" + SPRAK] ? h.replik + "_" + SPRAK : h.replik;
+  const delar = tt[rnamn] || [];
   if (!delar.length) { el.textContent = "””"; gor(h.sedan); return; }
   const ord = [];
   for (const [t0, t1, mening] of delar) {
@@ -823,7 +1102,7 @@ function replik(h) {
     for (const o of mening.split(" ")) { ord.push([t0 + (t1 - t0) * acc / mening.length, o]); acc += o.length + 1; }
   }
   const slut = delar[delar.length - 1][1] + 0.4;
-  Ljud.effekt(h.ljud || h.replik).then(f => {
+  Ljud.effekt(h.ljud || rnamn).then(f => {
     const t0 = performance.now() + (f == null ? -(delar[0][0] - 0.4) : f) * 1000;
     let i = 0;
     const steg = () => {
@@ -852,7 +1131,7 @@ function replik(h) {
 // ---------------------------------------------------------------------------
 //  Bilder och animationer
 // ---------------------------------------------------------------------------
-const BD = D.bilder || { palett: [], bilder: {} };
+const BD = Object.assign({ palett: [], bilder: {}, foto: {} }, D.bilder || {});
 const BREDD = BD.bredd || 192, HOJD = BD.hojd || 120;
 const FARG = BD.palett.map(([r, g, b]) => `rgb(${r},${g},${b})`);
 for (const anims of Object.values(BD.bilder)) {
@@ -875,15 +1154,64 @@ const BILD_KEY = NYCKEL + "-bilder";
 let visaBilder = true;
 try { visaBilder = localStorage.getItem(BILD_KEY) !== "av"; } catch (e) {}
 
+// Fotoläget: högupplösta bilder (BD.foto) med lager som läggs ovanpå grundbilden när de syns
+const FOTO = BD.foto || {};
+const fotoCache = {};
+function laddaFoto(fil) {
+  if (!fotoCache[fil]) {
+    fotoCache[fil] = new Promise(ok => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => ok(null);
+      img.src = bildvag("bilder/" + fil);
+    });
+  }
+  return fotoCache[fil];
+}
+// Ett lager syns om rummets lager-villkor stämmer, annars om föremålet med samma namn finns här (och inte bärs)
+function lagerSyns(namn) {
+  const v = (RUM[S.room].lager || {})[namn];
+  if (v !== undefined) return uppfyllt(v);
+  return !!(OBJ[namn] && inom(namn) && !bar(namn));
+}
+function synligaLager(namn) {
+  return (FOTO[namn].lager || []).filter(l => lagerSyns(l.namn));
+}
 function uppdateraScen() {
   const fig = document.getElementById("scen");
   const namn = RUM[S.room].bild;
-  if (!namn || !visaBilder) { fig.hidden = true; stoppaAnim(); scen.namn = null; return; }
+  if (!namn || !visaBilder) { fig.hidden = true; stoppaAnim(); Effekter.stoppa(); scen.namn = null; return; }
   fig.hidden = false;
+  const foto = FOTO[namn];
+  cv.classList.toggle("foto", !!foto);
+  if (foto) {
+    stoppaAnim();
+    if (cv.width !== foto.bredd || cv.height !== foto.hojd) { cv.width = foto.bredd; cv.height = foto.hojd; }
+    anpassaScen();
+    const lager = synligaLager(namn);
+    const nyckel = namn + "|" + lager.map(l => l.namn).join(",");
+    Effekter.satt(RUM[S.room].effekter, A.effekter);
+    if (scen.senaste === nyckel) return;
+    const ny = scen.namn !== namn;
+    scen.namn = namn; scen.senaste = nyckel;
+    cv.setAttribute("aria-label", RUM[S.room].namn);
+    cv.dataset.bild = namn;
+    Promise.all([laddaFoto(foto.fil), ...lager.map(l => laddaFoto(l.fil))]).then(([bas, ...bilder]) => {
+      if (scen.senaste !== nyckel || !bas) return;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(bas, 0, 0, foto.bredd, foto.hojd);
+      lager.forEach((l, i) => { if (bilder[i]) ctx.drawImage(bilder[i], l.x, l.y); });
+      scen.klar = true;
+      if (ny) { cv.classList.remove("tona"); void cv.offsetWidth; cv.classList.add("tona"); }
+    });
+    return;
+  }
+  Effekter.stoppa();
+  if (cv.width !== BREDD || cv.height !== HOJD) { cv.width = BREDD; cv.height = HOJD; }
   anpassaScen();
   if (scen.namn !== namn) {
     scen.namn = namn; scen.klar = false; scen.senaste = "";
-    cv.setAttribute("aria-label", "Bild: " + RUM[S.room].namn);
+    cv.setAttribute("aria-label", mall(TEXTER.bildAria, { namn: RUM[S.room].namn }));
     cv.dataset.bild = namn;   // för automatiska tester
     const img = new Image();
     img.onload = () => {
@@ -937,9 +1265,20 @@ function stoppaAnim() { cancelAnimationFrame(scen.raf); scen.raf = 0; }
 // Heltalsskalning så att alla pixlar blir lika stora. På mobil i stående läge fyller bilden bredden.
 function anpassaScen() {
   const vw = document.documentElement.clientWidth || window.innerWidth;
+  const bw = cv.width, bh = cv.height;
   if (vw < 700 && window.innerHeight > window.innerWidth) {
     cv.style.width = vw + "px";
-    cv.style.height = Math.round(vw * HOJD / BREDD) + "px";
+    cv.style.height = Math.round(vw * bh / bw) + "px";
+    Effekter.storlek();
+    return;
+  }
+  if (cv.classList.contains("foto")) {
+    // Foton skalas fritt (ingen heltalsskalning), men får inte ta mer än en del av höjden
+    const maxW = Math.min(vw, 1280), maxH = window.innerHeight * (A.bildhojd || 0.36);
+    const w = Math.round(Math.min(maxW, maxH * bw / bh));
+    cv.style.width = w + "px";
+    cv.style.height = Math.round(w * bh / bw) + "px";
+    Effekter.storlek();
     return;
   }
   const maxW = Math.min(window.innerWidth, 1200), maxH = window.innerHeight * 0.36;
@@ -956,6 +1295,109 @@ function vaxlaBilder() {
   out(visaBilder ? TEXTER.bilderPa : TEXTER.bilderAv, "sys");
   uppdateraScen();
 }
+
+// ---------------------------------------------------------------------------
+//  Effekter i bilden (fotoläget): snö, regn, dimma, flimmer och filmkorn.
+//  rum.effekter (och A.effekter för alla rum) är en lista med namn eller { typ, mangd, omrade: [x0, y0, x1, y1] }
+//  där omrade är andelar av bilden (t.ex. bara utsikten genom ett fönster).
+// ---------------------------------------------------------------------------
+const Effekter = (() => {
+  const fx = document.createElement("canvas");
+  fx.id = "scenfx"; fx.setAttribute("aria-hidden", "true");
+  document.getElementById("scen").appendChild(fx);
+  const c = fx.getContext("2d");
+  let lista = [], nyckel = "", raf = 0, senast = 0, partiklar = [], korn = [];
+  function storlek() {
+    const r = cv.getBoundingClientRect(), f = document.getElementById("scen").getBoundingClientRect();
+    fx.style.left = (r.left - f.left) + "px"; fx.style.top = (r.top - f.top) + "px";
+    fx.style.width = r.width + "px"; fx.style.height = r.height + "px";
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    fx.width = Math.max(1, Math.round(r.width * dpr)); fx.height = Math.max(1, Math.round(r.height * dpr));
+  }
+  function skapaKorn() {
+    korn = [];
+    for (let k = 0; k < 4; k++) {
+      const n = document.createElement("canvas"); n.width = n.height = 128;
+      const nc = n.getContext("2d"), d = nc.createImageData(128, 128);
+      for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      nc.putImageData(d, 0, 0); korn.push(n);
+    }
+  }
+  function normal(e) {
+    const o = typeof e === "string" ? { typ: e } : Object.assign({}, e);
+    o.mangd = o.mangd === undefined ? 1 : o.mangd;
+    o.omrade = o.omrade || [0, 0, 1, 1];
+    return o;
+  }
+  function satt(egna, alla) {
+    const ny = [...(alla || []), ...(egna || [])].map(normal);
+    const k = JSON.stringify(ny);
+    if (k === nyckel) { if (!raf && ny.length && rorelseOk) starta(); return; }
+    nyckel = k; lista = ny;
+    partiklar = lista.map(e => {
+      const n = e.typ === "sno" ? Math.round(160 * e.mangd) : e.typ === "regn" ? Math.round(220 * e.mangd) : e.typ === "dimma" ? Math.round(7 * e.mangd) : 0;
+      return Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, f: Math.random() * 6.28 }));
+    });
+    storlek();
+    if (lista.length && rorelseOk) starta(); else { stoppa(); }
+  }
+  function rita(nu) {
+    const dt = Math.min(0.05, (nu - senast) / 1000 || 0); senast = nu;
+    const W = fx.width, H = fx.height;
+    c.clearRect(0, 0, W, H);
+    lista.forEach((e, i) => {
+      const [x0, y0, x1, y1] = e.omrade, ox = x0 * W, oy = y0 * H, ow = (x1 - x0) * W, oh = (y1 - y0) * H;
+      c.save(); c.beginPath(); c.rect(ox, oy, ow, oh); c.clip();
+      if (e.typ === "sno") {
+        c.fillStyle = "rgba(235, 238, 245, 0.75)";
+        for (const p of partiklar[i]) {
+          p.y += dt * 0.05 * (0.4 + p.z); p.f += dt * (0.6 + p.z);
+          p.x += dt * 0.01 * Math.sin(p.f) + dt * 0.006;
+          if (p.y > 1.02) { p.y = -0.02; p.x = Math.random(); }
+          if (p.x > 1.02) p.x = -0.02;
+          const r = (0.6 + p.z * 1.8) * W / 900;
+          c.globalAlpha = 0.25 + p.z * 0.55;
+          c.beginPath(); c.arc(ox + p.x * ow, oy + p.y * oh, r, 0, 6.283); c.fill();
+        }
+      } else if (e.typ === "regn") {
+        c.strokeStyle = "rgba(200, 205, 215, 0.28)"; c.lineWidth = Math.max(1, W / 1200);
+        c.beginPath();
+        for (const p of partiklar[i]) {
+          p.y += dt * 1.4 * (0.5 + p.z); p.x -= dt * 0.12;
+          if (p.y > 1.05) { p.y = -0.05; p.x = Math.random() * 1.1; }
+          const l = 0.02 + p.z * 0.03;
+          c.moveTo(ox + p.x * ow, oy + p.y * oh); c.lineTo(ox + (p.x - l * 0.15) * ow, oy + (p.y + l) * oh);
+        }
+        c.stroke();
+      } else if (e.typ === "dimma") {
+        for (const p of partiklar[i]) {
+          p.x += dt * 0.008 * (0.5 + p.z);
+          if (p.x > 1.4) p.x = -0.4;
+          const cx = ox + p.x * ow, cy = oy + (0.35 + p.y * 0.6) * oh, r = (0.25 + p.z * 0.35) * ow;
+          const g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, `rgba(205, 210, 220, ${0.10 * e.mangd})`); g.addColorStop(1, "rgba(205, 210, 220, 0)");
+          c.fillStyle = g; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+        }
+      } else if (e.typ === "flimmer") {
+        const v = Math.max(0, Math.sin(nu / 97) * Math.sin(nu / 23) * 0.5 + (Math.random() - 0.5) * 0.4) * 0.12 * e.mangd;
+        c.fillStyle = `rgba(0, 0, 0, ${v})`; c.fillRect(ox, oy, ow, oh);
+      } else if (e.typ === "korn") {
+        if (!korn.length) skapaKorn();
+        c.globalAlpha = 0.07 * e.mangd; c.globalCompositeOperation = "overlay";
+        const k = korn[Math.floor(nu / 60) % korn.length];
+        const pat = c.createPattern(k, "repeat");
+        c.translate(Math.random() * 128, Math.random() * 128);
+        c.fillStyle = pat; c.fillRect(-128, -128, W + 256, H + 256);
+      }
+      c.restore();
+    });
+    raf = requestAnimationFrame(rita);
+  }
+  function starta() { if (!raf) { senast = performance.now(); raf = requestAnimationFrame(rita); } }
+  function stoppa() { cancelAnimationFrame(raf); raf = 0; c.clearRect(0, 0, fx.width, fx.height); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (lista.length && rorelseOk && !document.getElementById("scen").hidden) starta(); });
+  return { satt, stoppa, storlek };
+})();
 
 // ---------------------------------------------------------------------------
 //  Ljud: musik, miljöljud och effekter (filer i ljud/, spelas med Web Audio)
@@ -1161,6 +1603,32 @@ function visaStartskarm() {
     setTimeout(() => { sp.hidden = true; cancelAnimationFrame(raf); }, 950);
     if (!pekskarm) input.focus();
   };
+  // Språkval på startskärmen när äventyret finns på flera språk
+  if (SPRAKLISTA.length > 1 && !sp.querySelector(".sprakval")) {
+    const rad = document.createElement("div");
+    rad.className = "sprakval";
+    for (const l of SPRAKLISTA) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = SPRAKNAMN[l] || l; b.lang = l;
+      b.setAttribute("aria-pressed", String(l === SPRAK));
+      b.addEventListener("click", e => {
+        e.stopPropagation();
+        if (l !== SPRAK) {
+          bytSprak(l, true);
+          // skriv om det som redan står i loggen på det nya språket
+          logEl.innerHTML = "";
+          if (S.moves === 0) intro(); else { out(TEXTER.fortsatter, "sys"); titta(); }
+          uppdateraStatus(); scrollTill(null);
+          const tt = sp.querySelector(".titel"); if (tt && A.startskarm) tt.textContent = A.startskarm.titel || A.titel;
+          const u = sp.querySelector(".under"); if (u && A.startskarm) u.textContent = A.startskarm.under || "";
+          const o = sp.querySelector(".ort"); if (o && A.startskarm) o.textContent = A.startskarm.ort || "";
+        }
+        stang();
+      });
+      rad.appendChild(b);
+    }
+    sp.appendChild(rad);
+  }
   // Bilden ligger kvar tills man klickar på den. Klicket startar också musiken.
   sp.addEventListener("click", stang);
   sp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stang(); } });
@@ -1172,16 +1640,18 @@ function visaStartskarm() {
 //  som går genom ordtolkaren och reglerna. Klicket har ingen egen spellogik, så
 //  pusslen fungerar precis som när man skriver.
 // ---------------------------------------------------------------------------
-const YTOR = {};   // bildnamn -> { namn: [...], karta: Uint8Array(BREDD * HOJD) }
-for (const [namn, y] of Object.entries(BD.ytor || {})) {
-  const bin = atob(y.karta), karta = new Uint8Array(BREDD * HOJD);
+const YTOR = {};   // bildnamn -> { namn: [...], bredd, hojd, karta: Uint8Array(bredd * hojd) }
+function laggTillYta(namn, y) {
+  const b = y.bredd || BREDD, h = y.hojd || HOJD;
+  const bin = atob(y.karta), karta = new Uint8Array(b * h);
   let p = 0;
   for (let i = 0; i < bin.length; i += 2) { karta.fill(bin.charCodeAt(i), p, p + bin.charCodeAt(i + 1)); p += bin.charCodeAt(i + 1); }
-  YTOR[namn] = { namn: y.namn, karta };
+  YTOR[namn] = { namn: y.namn, bredd: b, hojd: h, karta };
 }
+for (const [namn, y] of Object.entries(BD.ytor || {})) laggTillYta(namn, y);
+for (const [namn, f] of Object.entries(FOTO)) if (f.yta) laggTillYta(namn, f.yta);
 // Läget bestäms av äventyret, inte av spelaren: "text" (skriv kommandon) eller "klick" (peka och klicka)
 const klicklage = A.lage === "klick";
-const RIKTNINGSNAMN = { n: "norrut", s: "söderut", ö: "österut", v: "västerut", upp: "upp", ner: "ner", in: "in", ut: "ut" };
 
 // Det namn som används i kommandon och etiketter, t.ex. "lådan"
 const kallas = id => OBJ[id].klicknamn || OBJ[id].namn[1] || OBJ[id].namn[0];
@@ -1203,9 +1673,9 @@ function traff(e) {
   const y = YTOR[scen.namn];
   if (!y || !klicklage) return null;
   const r = cv.getBoundingClientRect();
-  const px = Math.floor((e.clientX - r.left) / r.width * BREDD), py = Math.floor((e.clientY - r.top) / r.height * HOJD);
-  if (px < 0 || py < 0 || px >= BREDD || py >= HOJD) return null;
-  const v = y.karta[py * BREDD + px];
+  const px = Math.floor((e.clientX - r.left) / r.width * y.bredd), py = Math.floor((e.clientY - r.top) / r.height * y.hojd);
+  if (px < 0 || py < 0 || px >= y.bredd || py >= y.hojd) return null;
+  const v = y.karta[py * y.bredd + px];
   if (!v) return null;
   const namn = y.namn[v - 1];
   if (namn.startsWith("utgang:")) {
@@ -1238,33 +1708,33 @@ const personerHar = () => Object.keys(OBJ).filter(id => OBJ[id].person && har(id
 
 // Verben i menyn är allmänna för sorten av sak, aldrig lösningen på ett pussel.
 function menyFor(id, x, y) {
-  const o = OBJ[id], n = kallas(id), val = [["Undersök", kor("undersök " + n)]];
+  const o = OBJ[id], n = kallas(id), val = [[TEXTER.vUndersok, kor(kommando("undersok", n))]];
   // Föremål som också är en utgång, t.ex. en dörr: "Gå in"
-  if (o.utgang && RUM[S.room].utgangar[o.utgang]) val.push(["Gå " + RIKTNINGSNAMN[o.utgang], kor(o.utgang)]);
-  if (o.person) val.push(["Prata med", kor("prata med " + n)]);
-  if (!bar(id)) val.push(["Ta", kor("ta " + n)]);
-  if (o.oppningsbar) val.push(S.oppen[id] ? ["Stäng", kor("stäng " + n)] : ["Öppna", kor("öppna " + n)]);
-  if (o.lasbar || o.lasText) val.push(["Läs", kor("läs " + n)]);
+  if (o.utgang && RUM[S.room].utgangar[o.utgang]) val.push([mall(TEXTER.vGa, { riktning: RIKTNINGSNAMN[o.utgang] }), kor(RIKTNINGSORD[o.utgang])]);
+  if (o.person) val.push([TEXTER.vPrata, kor(kommando("prata", n))]);
+  if (!bar(id) && !o.ejTa) val.push([TEXTER.vTa, kor(kommando("ta", n))]);
+  if (o.oppningsbar) val.push(S.oppen[id] ? [TEXTER.vStang, kor(kommando("stang", n))] : [TEXTER.vOppna, kor(kommando("oppna", n))]);
+  if (o.lasbar || o.lasText) val.push([TEXTER.vLas, kor(kommando("las", n))]);
   for (const v of o.klickverb || []) val.push([stor(v), kor(v + " " + n)]);
   if (o.behallare && (!o.oppningsbar || S.oppen[id])) {
-    for (const inne of Object.keys(OBJ).filter(k => S.loc[k] === id)) val.push(["Ta " + kallas(inne), kor("ta " + kallas(inne))]);
+    for (const inne of Object.keys(OBJ).filter(k => S.loc[k] === id)) val.push([mall(TEXTER.vTaSak, { sak: kallas(inne) }), kor(kommando("ta", kallas(inne)))]);
   }
   const saker = Object.keys(OBJ).filter(bar);
   if (o.person && saker.length) {
-    val.push(["Ge …", () => visaMeny(saker.map(s => [etikett(s), kor(`ge ${kallas(s)} till ${n}`)]), x, y, "Ge vad till " + n + "?")]);
-    val.push(["Visa …", () => visaMeny(saker.map(s => [etikett(s), kor(`visa ${kallas(s)} för ${n}`)]), x, y, "Visa vad för " + n + "?")]);
+    val.push([TEXTER.vGe, () => visaMeny(saker.map(s => [etikett(s), kor(kommando("ge", kallas(s), n))]), x, y, mall(TEXTER.vGeVad, { namn: n }))]);
+    val.push([TEXTER.vVisa, () => visaMeny(saker.map(s => [etikett(s), kor(kommando("visa", kallas(s), n))]), x, y, mall(TEXTER.vVisaVad, { namn: n }))]);
   }
   if (A.resor && A.resor.karta === id && A.resor.stationer[S.room]) {
-    for (const [st, info] of Object.entries(A.resor.stationer)) if (st !== S.room) val.push(["Åk till " + info.namn, kor("åk till " + info.ord[0])]);
+    for (const [st, info] of Object.entries(A.resor.stationer)) if (st !== S.room && uppfyllt(info.om)) val.push([mall(TEXTER.vAk, { station: info.namn }), kor(kommando("ak", info.ord[0]))]);
   }
   if (bar(id)) {
     const mal = Object.keys(OBJ).filter(k => k !== id && (har(k) || bar(k) || (inom(k) && S.loc[k] !== "spelare")));
-    if (mal.length) val.push(["Använd …", () => visaMeny(mal.map(m => [etikett(m), kor(`använd ${n} på ${kallas(m)}`)]), x, y, `Använd ${n} på vad?`)]);
-    val.push(["Släpp", kor("släpp " + n)]);
+    if (mal.length) val.push([TEXTER.vAnvand, () => visaMeny(mal.map(m => [etikett(m), kor(kommando("anvand", n, kallas(m)))]), x, y, mall(TEXTER.vAnvandPa, { namn: n }))]);
+    if (!o.ejSlapp) val.push([TEXTER.vSlapp, kor(kommando("slapp", n))]);
     const folk = personerHar();
     if (folk.length) {
-      val.push(["Ge till …", () => visaMeny(folk.map(p => [etikett(p), kor(`ge ${n} till ${kallas(p)}`)]), x, y, `Ge ${n} till vem?`)]);
-      val.push(["Visa för …", () => visaMeny(folk.map(p => [etikett(p), kor(`visa ${n} för ${kallas(p)}`)]), x, y, `Visa ${n} för vem?`)]);
+      val.push([TEXTER.vGeTill, () => visaMeny(folk.map(p => [etikett(p), kor(kommando("ge", n, kallas(p)))]), x, y, mall(TEXTER.vGeTillVem, { namn: n }))]);
+      val.push([TEXTER.vVisaFor, () => visaMeny(folk.map(p => [etikett(p), kor(kommando("visa", n, kallas(p)))]), x, y, mall(TEXTER.vVisaForVem, { namn: n }))]);
     }
   }
   visaMeny(val, x, y, etikett(id));
@@ -1275,11 +1745,11 @@ cv.addEventListener("click", e => {
   if (!t) {
     // Ett tryck på en tom del av bilden betyder "titta" (eller stänger en öppen meny)
     if (!meny.hidden) { stangMeny(); return; }
-    if (klicklage) { e.stopPropagation(); skicka("titta"); }
+    if (klicklage) { e.stopPropagation(); skicka(KOMMANDO.titta); }
     return;
   }
   e.stopPropagation();
-  if (t.utgang) { stangMeny(); skicka(t.utgang); return; }
+  if (t.utgang) { stangMeny(); skicka(RIKTNINGSORD[t.utgang]); return; }
   menyFor(t.objekt, e.clientX, e.clientY);
 });
 cv.addEventListener("pointermove", e => {
@@ -1287,7 +1757,7 @@ cv.addEventListener("pointermove", e => {
   const t = traff(e);
   cv.style.cursor = t ? "pointer" : "";
   if (!t) { namnskylt.hidden = true; return; }
-  namnskylt.textContent = t.utgang ? "Gå " + RIKTNINGSNAMN[t.utgang] : etikett(t.objekt);
+  namnskylt.textContent = t.utgang ? stor(mall(TEXTER.vGa, { riktning: RIKTNINGSNAMN[t.utgang] })) : etikett(t.objekt);
   namnskylt.hidden = false;
   const r = scenFig.getBoundingClientRect();
   namnskylt.style.left = (e.clientX - r.left) + "px";
@@ -1310,7 +1780,7 @@ function utgangarUtanYta() {
   return ut;
 }
 const lasbarLista = document.createElement("div");
-lasbarLista.className = "las-endast"; lasbarLista.setAttribute("aria-label", "Saker du kan trycka på");
+lasbarLista.className = "las-endast";
 scenFig.appendChild(lasbarLista);
 function uppdateraAgodelar() {
   document.body.classList.toggle("klicklage", klicklage);
@@ -1329,13 +1799,14 @@ function uppdateraAgodelar() {
   };
   const saker = Object.keys(OBJ).filter(bar);
   const vidKnapp = id => b => { const r = b.getBoundingClientRect(); menyFor(id, r.left + r.width / 2, r.top - 8); };
-  rad(saker.length ? "Du bär:" : "Du bär ingenting.", saker.map(id => [etikett(id), vidKnapp(id)]));
+  lasbarLista.setAttribute("aria-label", TEXTER.sakerAria);
+  rad(saker.length ? TEXTER.duBar : TEXTER.duBarInget, saker.map(id => [etikett(id), vidKnapp(id)]));
   const utg = utgangarUtanYta();
-  if (utg.length) rad("Gå:", utg.map(d => [stor(RIKTNINGSNAMN[d]), () => { stangMeny(); skicka(d); }]));
+  if (utg.length) rad(TEXTER.gaRubrik, utg.map(d => [stor(RIKTNINGSNAMN[d]), () => { stangMeny(); skicka(RIKTNINGSORD[d]); }]));
   // Resor: om linjekartan inte är klickbar i bilden visas stationerna som knappar
   const yt = YTOR[RUM[S.room].bild];
   if (A.resor && A.resor.stationer[S.room] && !(yt && yt.namn.includes(A.resor.karta))) {
-    rad("Åk till:", Object.entries(A.resor.stationer).filter(([st]) => st !== S.room).map(([, info]) => [info.namn, () => { stangMeny(); skicka("åk till " + info.ord[0]); }]));
+    rad(TEXTER.akRubrik, Object.entries(A.resor.stationer).filter(([st, info]) => st !== S.room && uppfyllt(info.om)).map(([, info]) => [info.namn, () => { stangMeny(); skicka(kommando("ak", info.ord[0])); }]));
   }
   // Saker i bilden, för skärmläsare (syns inte)
   const y = YTOR[RUM[S.room].bild];
@@ -1344,8 +1815,8 @@ function uppdateraAgodelar() {
     const ok = n.startsWith("utgang:") ? RUM[S.room].utgangar[n.slice(7)] : (OBJ[n] && inom(n) && !bar(n));
     if (!ok) continue;
     const b = document.createElement("button"); b.type = "button";
-    b.textContent = n.startsWith("utgang:") ? "Gå " + RIKTNINGSNAMN[n.slice(7)] : etikett(n);
-    b.addEventListener("click", e => { e.stopPropagation(); if (n.startsWith("utgang:")) skicka(n.slice(7)); else { const r = cv.getBoundingClientRect(); menyFor(n, r.left + r.width / 2, r.top + r.height / 2); } });
+    b.textContent = n.startsWith("utgang:") ? stor(mall(TEXTER.vGa, { riktning: RIKTNINGSNAMN[n.slice(7)] })) : etikett(n);
+    b.addEventListener("click", e => { e.stopPropagation(); if (n.startsWith("utgang:")) skicka(RIKTNINGSORD[n.slice(7)]); else { const r = cv.getBoundingClientRect(); menyFor(n, r.left + r.width / 2, r.top + r.height / 2); } });
     lasbarLista.appendChild(b);
   }
 }
@@ -1353,15 +1824,18 @@ function uppdateraAgodelar() {
 if (klicklage) {
   document.body.classList.add("klicklage");
   document.getElementById("quick").remove();
-  document.querySelector("header.status .wrap").insertAdjacentHTML("beforeend", '<button type="button" id="menyknapp" aria-haspopup="menu">☰ Meny</button>');
+  document.querySelector("header.status .wrap").insertAdjacentHTML("beforeend", '<button type="button" id="menyknapp" aria-haspopup="menu"></button>');
+  document.getElementById("menyknapp").textContent = TEXTER.meny;
   document.getElementById("menyknapp").addEventListener("click", e => {
     e.stopPropagation();
     const r = e.currentTarget.getBoundingClientRect();
-    visaMeny([
-      ["Ledtråd", kor("ledtråd")], ["Poäng", kor("poäng")], ["Spara", kor("spara")], ["Ladda sparat spel", kor("ladda")],
-      [Ljud.pa ? "Stäng av ljudet" : "Slå på ljudet", kor("ljud")], [Ljud.musik ? "Stäng av musiken" : "Slå på musiken", kor("musik")],
-      ["Hjälp", kor("hjälp")], ["Börja om", kor("omstart")],
-    ], r.left + r.width / 2, r.bottom, "Meny");
+    const val = [
+      [TEXTER.mLedtrad, kor(KOMMANDO.ledtrad)], [TEXTER.mPoang, kor(KOMMANDO.poang)], [TEXTER.mSpara, kor(KOMMANDO.spara)], [TEXTER.mLadda, kor(KOMMANDO.ladda)],
+      [Ljud.pa ? TEXTER.mLjudAv : TEXTER.mLjudPa, kor(KOMMANDO.ljud)], [Ljud.musik ? TEXTER.mMusikAv : TEXTER.mMusikPa, kor(KOMMANDO.musik)],
+    ];
+    if (SPRAKLISTA.length > 1) val.push([TEXTER.mSprak, () => { stangMeny(); bytSprak(); }]);
+    val.push([TEXTER.mHjalp, kor(KOMMANDO.hjalp)], [TEXTER.mOmstart, kor(KOMMANDO.omstart)]);
+    visaMeny(val, r.left + r.width / 2, r.bottom, TEXTER.menyRubrik);
   });
 }
 
@@ -1373,7 +1847,7 @@ if (klicklage) {
 // ---------------------------------------------------------------------------
 const samtalsval = document.createElement("div");
 samtalsval.className = "samtalsval"; samtalsval.hidden = true; samtalsval.setAttribute("role", "group");
-samtalsval.setAttribute("aria-label", "Vad svarar du?");
+samtalsval.setAttribute("aria-label", TEXTER.svarAria);
 logEl.after(samtalsval);   // svaren hamnar direkt efter texten, i den rullbara textytan
 const samtalsNod = () => S.samtal && A.samtal && A.samtal[S.samtal.id] && A.samtal[S.samtal.id].noder[S.samtal.nod];
 // En nod kan låna en annan nods svar med val: "nodnamn". Då visas svaren direkt efter
