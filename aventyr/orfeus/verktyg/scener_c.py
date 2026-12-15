@@ -354,7 +354,7 @@ def taxi(F, namn, plats, rot_z=0.0):
     """Svart London-taxi: en rundad bil med gul TAXI-skylt på taket."""
     g = F.bil(namn, plats, rot_z, farg=(0.012, 0.012, 0.014), langd=4.3)
     sk = F.grupp(namn + "_skyltgrupp")
-    gul = F.mat_ljus((1.0, 0.72, 0.15), 3.0)
+    gul = F.mat_ljus((1.0, 0.72, 0.15), 6.0)
     svart = F.mat_enkel((0.02, 0.02, 0.02), 0.5)
     d = [F.lada(namn + "_skylt", (0.18, 0.4, 0.13), (0.6, 0, 1.44), gul, avfasning=0.02),
          F.lada(namn + "_skyltfot", (0.22, 0.44, 0.03), (0.6, 0, 1.37), svart, avfasning=0.01)]
@@ -390,7 +390,7 @@ def stalhylla(F, namn, langd=2.0, hojd=2.1, djup=0.45, hyllor=6, mat=None, mappa
                 x += r.uniform(0.05, 0.2)
                 continue
             m = r.choice(mappar)
-            if r.random() < 0.3:
+            if r.random() < 0.15:
                 # kartong
                 w = r.uniform(0.25, 0.4)
                 hh = min(fack - 0.05, r.uniform(0.22, 0.3))
@@ -519,7 +519,7 @@ def avdelningen(F):
     F.lada("trottoarkant", (30, 0.3, 0.2), (ex, D + 3.7, -0.1), F.mat_sten((0.4, 0.4, 0.38)), avfasning=0.02)
     F.lada("gatan", (30, 10, 0.2), (ex, D + 8.7, -0.25), F.mat_gata((0.08, 0.08, 0.085), 0.7, sno=0.4), avfasning=0)
     F.lada("trappsteg", (eb + 0.6, 0.5, 0.12), (ex, D + 0.4, -0.02), F.mat_sten((0.5, 0.49, 0.46)), avfasning=0.02)
-    tx = taxi(F, "taxi", (ex + 0.3, D + 5.3, 0), math.pi)
+    tx = taxi(F, "taxi", (ex + 0.2, D + 4.8, 0), math.pi)
     F.yta(tx, "taxi")
     fasad = F.mat_sten((0.5, 0.48, 0.44), 1.0, 0.85, 0.35)
     F.lada("fasad_mittemot", (40, 1, 18), (ex, D + 15, 9), fasad, avfasning=0)
@@ -535,7 +535,9 @@ def avdelningen(F):
         F.cylinder("staket", 0.012, 1.0, (ex - 9 + i * 0.6, D + 13.8, 0.5), svart, sidor=6)
     F.lada("staket_rack", (18, 0.03, 0.04), (ex, D + 13.8, 1.0), svart, avfasning=0)
     F.lyktstolpe("lykta_ute", (ex - 2.6, D + 3.3, 0), energi=0)
-    F.dimma((40, 16, 14), (ex, D + 8.3, 6), 0.035, (0.7, 0.73, 0.78))
+    # tunn dimma fram till taxin, tätare bortom (husen mittemot bara anas)
+    F.dimma((40, 6.2, 14), (ex, D + 3.4, 6), 0.012, (0.7, 0.73, 0.78))
+    F.dimma((40, 14, 18), (ex, D + 13.5, 8), 0.06, (0.7, 0.73, 0.78))
     F.varld((0.6, 0.64, 0.7), 0.07)
     # dagsljus utifrån genom entrén och det höga fönstret
     F.ljus_yta("dagsljus_ent", (ex, D + 1.4, 2.4), (ex - 0.5, 3.0, 0.4), (3.0, 4.0), 1300, (0.78, 0.85, 1.0))
@@ -543,6 +545,7 @@ def avdelningen(F):
     for n_ in ("dagsljus_ent", "dagsljus_fonster"):
         bpy.data.objects[n_].visible_camera = False
         bpy.data.objects[n_].visible_glossy = False
+        bpy.data.objects[n_].visible_transmission = False
     F.ljus_yta("himmel_ute", (ex, D + 6, 9), (ex, D + 6, 0), (12, 8), 70, (0.8, 0.85, 0.95))
 
     # --- trappan upp, längs vänster vägg mot entrén ---
@@ -620,7 +623,7 @@ def avdelningen(F):
 
     # portvakten: mörkblå uniformsrock, skärmmössa, mustasch. Står bakom disken och tittar mot entrén/kameran.
     pp = (-2.75, 5.05, 0)
-    prot = math.pi / 2 - 0.55
+    prot = math.pi / 2 - 0.3
     port = F.figur("portier", pp, rot_z=prot, hojd=1.8, rock=(0.03, 0.04, 0.1), hatt=False, har=(0.2, 0.18, 0.16),
                    hud=(0.58, 0.4, 0.32), armar="bord", axelbredd=1.08, byxor=(0.02, 0.025, 0.06))
     k_ = 1.8 / 1.78
@@ -749,7 +752,7 @@ def avdelningen(F):
 
     F.kamera((0.15, 0.45, 1.62), (0.65, 10.0, 1.95), 20)
     F.ljus_yta("fyll", (0.0, 0.6, 3.5), (0.5, 6, 1.0), (2.0, 2.0), 20, (0.85, 0.88, 1.0))
-    F.exponering(-0.2)
+    F.exponering(0.25)
     return {}
 
 
@@ -1026,7 +1029,7 @@ def registret(F):
     F.varld((0.01, 0.01, 0.012), 1.0)
     F.kamera((0.55, -1.2, 1.6), (-0.2, 11.0, 0.95), 22)
     F.ljus_yta("fyll", (0.6, -1.0, 2.3), (0, 5, 0.6), (1.5, 1.0), 15, (1.0, 0.92, 0.8))
-    F.exponering(1.1)
+    F.exponering(0.85)
     return {}
 
 

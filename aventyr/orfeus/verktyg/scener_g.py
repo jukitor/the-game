@@ -150,9 +150,6 @@ def _rundbord(F, namn, plats, duk, tra, radie=0.42):
          F.cylinder(namn + "_skiva", radie, 0.03, (0, 0, 0.735), tra, sidor=40)]
     dk = F.cylinder(namn + "_duk", radie + 0.02, 0.006, (0, 0, 0.753), duk, sidor=48)
     kant = F.cylinder(namn + "_dukkant", radie + 0.02, 0.24, (0, 0, 0.635), duk, radie2=radie + 0.02, sidor=48)
-    # öppna kjolen: ta bort topp och botten genom att låta den vara tunn; vågor för veck
-    w = kant.modifiers.new("veck", "WAVE"); w.use_normal = False; w.height = 0.0
-    kant.scale = (1.0, 1.0, 1.0)
     bot = F.cylinder(namn + "_dukveck", radie + 0.06, 0.03, (0, 0, 0.52), duk, radie2=radie + 0.03, sidor=10)
     d += [dk, kant, bot]
     F.koppla(d, g)
@@ -243,7 +240,6 @@ def kafe(F):
         gard = F.lada(f"f{i}_gardin", (0.02, fb - 0.1, 0.55), (0.08, 0, -fh / 2 + 0.47),
                       F.mat_tyg((0.85, 0.82, 0.72), 0.3, 400), avfasning=0.005)
         w = gard.modifiers.new("veck", "WAVE"); w.use_x = False; w.use_y = True; w.height = 0.015; w.width = 0.06; w.narrowness = 1.0
-        gard.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 1.0
         delar.append(gard)
         # snö i nederkanten utanpå glaset
         delar.append(F.lada(f"f{i}_snokant", (0.18, fb - 0.12, 0.06), (-0.12, 0, -fh / 2 + 0.07), F.mat_sno(), avfasning=0.03))
@@ -418,8 +414,6 @@ def kafe(F):
         F.lada("lampett_fot", (0.1, 0.06, 0.16), (lx, D - 0.03, 2.25), massing, avfasning=0.01)
         F.klot("lampett", 0.08, (lx, D - 0.14, 2.32), F.mat_ljus((1, 0.75, 0.45), 1.8), skala=(1, 1, 1.3))
         F.ljus_punkt("lampett_ljus", (lx, D - 0.25, 2.32), 12, (1, 0.72, 0.42), 0.08)
-    for ly in (2.3, 5.0, 7.7):
-        pass
 
     # --- borden ---
     duk = F.mat_tyg((0.86, 0.84, 0.78), 0.25, 300)
@@ -511,7 +505,6 @@ def _bowler(F, namn, k, mat):
     # uppvikta brättekanter på sidorna
     for s in (-1, 1):
         kk = F.cylinder(namn + "_kant", 0.02 * k, 0.2 * k, hc + Vector((s * 0.14 * k, 0, 0.082 * k)), mat, rot=(math.pi / 2, 0, 0), sidor=12)
-        kk.scale = (1, 1, 1.0)
         d.append(kk)
     ku = F.klot(namn + "_kulle", 0.1 * k, hc + Vector((0, 0.005 * k, 0.08 * k)), mat, skala=(0.95, 1.1, 1.05), delning=4)
     d.append(ku)
@@ -535,7 +528,11 @@ def bron(F):
     """Glienicke-bron i gryningsdimma. Utväxlingen: på andra sidan väntar svarta bilar med tända strålkastare."""
     L = 72.0            # brons längd (förkortad, dimman döljer resten)
     BX = 6.6            # fackverkens avstånd från mitten
-    gron = F.mat_enkel((0.018, 0.1, 0.045), 0.55, namn="brogront")
+    gron = F.mat_enkel((0.03, 0.15, 0.06), 0.8, namn="brogront")
+    pg = gron.node_tree.nodes["Principled BSDF"]
+    for nm in ("Specular IOR Level", "Specular"):
+        if nm in pg.inputs:
+            pg.inputs[nm].default_value = 0.15
     gron_rost = F.mat_metall((0.08, 0.15, 0.1), 0.6, 0.25)
     gron_rost.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.2
     sno = F.mat_sno()
@@ -598,9 +595,8 @@ def bron(F):
         delar.append(_balkar(F, "racke", rk, gron))
         delar.append(_balkar(F, "racke_sno", [((rx, 0, 1.11), (rx, L, 1.11), 0.07, 0.05)], sno))
     # den vita gränslinjen mitt på bron
-    linje = F.lada("granslinje", (2 * BX - 1.2, 0.5, 0.01), (0, L / 2, 0.006), F.mat_enkel((0.95, 0.95, 0.92), 0.6), avfasning=0)
+    linje = F.lada("granslinje", (2 * BX - 1.2, 1.0, 0.01), (0, L / 2, 0.006), F.mat_enkel((0.95, 0.95, 0.92), 0.6), avfasning=0)
     delar.append(linje)
-    # skylt vid linjen (bara stolpe och tavla, texten syns inte i dimman)
     # brolyktor
     for y in (6, 22, 38, 54):
         for sx in (-1, 1):
@@ -659,7 +655,6 @@ def bron(F):
     pm = F.mat_tyg((0.015, 0.015, 0.017), 0.2)
     hand = Vector((0.29 * k, -0.06 * k, 0.83 * k))
     fot = Vector((0.36 * k, -0.3 * k, 0.0))
-    mitt = (hand + fot) / 2
     rikt = hand - fot
     par = F.cylinder("vane_paraply", 0.03, rikt.length * 0.75, fot + rikt * 0.45, pm, radie2=0.012, sidor=16)
     par.rotation_euler = (-rikt).to_track_quat("Z", "Y").to_euler()
@@ -688,7 +683,7 @@ def bron(F):
     # --- ljus och dimma ---
     F.varld((0.14, 0.17, 0.25), 0.5)
     F.ljus_sol("gryning", (0.25, -1.0, -0.2), 0.6, (1.0, 0.8, 0.62), 6)
-    F.dimma((160, 200, 40), (0, 50, 14), 0.017, (0.55, 0.62, 0.76), anisotropi=0.6, brus=0.35)
+    F.dimma((160, 200, 40), (0, 50, 14), 0.024, (0.55, 0.62, 0.76), anisotropi=0.3, brus=0.35)
     _osynlig(F.ljus_yta("fyll_framifran", (-3, -14, 4), (0, 0, 1.2), (6, 4), 70, (0.6, 0.7, 0.9)))
 
     F.kamera((-2.6, -9.5, 1.7), (0.6, 30, 2.8), 26)
@@ -780,7 +775,7 @@ def _splash_scen(F):
         F.lada("remslampa", (0.6, 0.3, 0.2), (x, my + 5.8, 7.0), F.mat_ljus((0.85, 0.9, 1.0), 12), avfasning=0.02)
         F.ljus_spot("remsljus", (x, my + 5.6, 6.9), (x, my + 2, 0), 3000, (0.8, 0.88, 1.0), 80, 0.6, 0.2)
     # bakgrund
-    F.lada("bortom", (80, 1, 30), (0, my + 30, 15), F.mat_puts((0.2, 0.2, 0.22), 0.3, 0.5), avfasning=0)
+    F.lada("bortom", (120, 1, 90), (0, my + 30, 40), F.mat_puts((0.2, 0.2, 0.22), 0.3, 0.5), avfasning=0)
     F.varld((0.03, 0.04, 0.06), 1.0)
     F.dimma((40, 90, 30), (0, 30, 14), 0.045, (0.7, 0.75, 0.85), anisotropi=0.55, brus=0.4)
     return lx, ly

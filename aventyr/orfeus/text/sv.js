@@ -78,7 +78,7 @@ window.AVENTYRSTEXT.sv = {
     bokhandel: {
       namn: "Kesslers antikvariat",
       ord: ["antikvariatet", "bokhandeln", "kessler", "cecil court"],
-      beskrivning: "Böcker från golv till tak, böcker i staplar på golvet, böcker som tycks ha vuxit dit av sig själva. Lampan på disken ger ett varmt ljus mot det kalla grå från skyltfönstret, där guldbokstäverna står baklänges. Bakom disken sitter en gammal man med vitt hår och glasögon, mr Kessler. En vinröd sammetsgardin leder till ett bakre rum. Vid väggen står en glasmonter. Ute i gränden väntar taxin.",
+      beskrivning: "Böcker från golv till tak, böcker i staplar på golvet, böcker som tycks ha vuxit dit av sig själva. Lampan på disken ger ett varmt ljus mot det kalla grå från skyltfönstret, där guldbokstäverna står baklänges. Bakom disken står en gammal man med vitt hår och glasögon, mr Kessler. En vinröd sammetsgardin leder till ett bakre rum. Vid väggen står en glasmonter. Ute i gränden väntar taxin.",
       kortBeskrivning: [
         "Kesslers antikvariat. Han tittar upp över glasögonen.",
         "Antikvariatet. Det luktar damm och pipa.",
@@ -227,7 +227,7 @@ window.AVENTYRSTEXT.sv = {
     fiche: { namn: ["fiche", "fichen", "mikrofichen", "filmkort"], klicknamn: "fichen", kort: "en mikrofiche",
       beskrivning: "Ett genomskinligt filmkort, P/7/1143. Med blotta ögat ser det ut som ett frimärksark av grått damm." },
     angel: { namn: ["ängel", "ängeln", "monument", "monumentet", "grav", "graven", "gravmonument"], klicknamn: "ängeln", kort: "ängeln",
-      beskrivning: "Ett gravmonument över en köpman som dog 1871 och ville att alla skulle veta det. På toppen står en stenängel med sänkt huvud och slitna vingar. Det är hit Merrion har pekat dig." },
+      beskrivning: "Ett gravmonument över en Edward Ashcombe, 1821–1889, som ville att alla skulle veta det. På tavlan står det HE IS NOT HERE. På toppen står en stenängel med sänkt huvud och slitna vingar. Det är hit Merrion har pekat dig." },
     losa_stenen: { namn: ["sten", "stenen", "lösa stenen", "lös sten", "gömställe", "gömstället", "hål", "hålet"], klicknamn: "den lösa stenen", kort: "den lösa stenen",
       beskrivning: "En sten i monumentets sockel sitter en aning snett. Man ser det bara om man vet om det.", oppnaText: "Du drar försiktigt ut stenen. Bakom den finns ett torrt hålrum, stort som en cigarrlåda.", stangText: "Du skjuter tillbaka stenen och sopar snö över fogen." },
     grind: { namn: ["grind", "grinden", "smidesgrind"], klicknamn: "grinden", kort: "grinden",
@@ -407,7 +407,7 @@ window.AVENTYRSTEXT.sv = {
     "kyrk.svar": "Stenen vid ängelns fot sitter en aning annorlunda än när du lämnade den. Någon har varit här.",
     "kuvert.ta": "Du tar kuvertet ur hålrummet och stoppar det innanför rocken. Merrion har svarat.",
     "kuvert.oppna": "Du sprättar upp kuvertet. I det ligger:\n\nEn flygbiljett till Berlin, i kväll, på namnet A. Weber.\nDen övre halvan av en spaderknekt.\nEn lapp med Merrions handstil: \"Kessler, Cecil Court. Visa honom knekten. Han behöver ett foto. Bränn det här. — H.\"\n\nDu bränner lappen i snön med en tändsticka. Askan blåser bort mellan gravarna.",
-    "kyrk.tainte": "Den har stått här sedan 1871, och den tänker stå kvar.",
+    "kyrk.tainte": "Den har stått här sedan 1889, och den tänker stå kvar.",
 
     // antikvariatet
     "kessler.kort": "Du lägger spelkortshalvan på disken. Kessler tittar på den länge. Sedan drar han ut en bok ur hyllan bakom sig, Rilke, Duineser Elegien, och ur den tar han den nedre halvan av en spaderknekt. Han lägger halvorna mot varandra. Kanten stämmer.\n\n\"Så,\" säger han. \"Hugh skickar er. Då behöver jag ett fotografi.\"",

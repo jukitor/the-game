@@ -349,7 +349,7 @@ def bokhandel(F):
     F.hal(r["vagg_v"], (-B / 2, gy, 1.1), (0.5, 1.1, 2.2))
     F.lada("bakrum", (0.1, 1.6, 2.6), (-B / 2 - 0.9, gy, 1.2), F.mat_puts((0.2, 0.17, 0.13)))
     F.ljus_punkt("bakrumsljus", (-B / 2 - 0.5, gy, 2.0), 15, (1, 0.7, 0.4), 0.1)
-    sammet = F.mat_tyg((0.11, 0.006, 0.014), 0.0, 150)
+    sammet = F.mat_tyg((0.055, 0.002, 0.006), 0.0, 150)
     gard = F.grupp("gardin_g")
     gd = []
     for s, w in ((-1, 0.62), (1, 0.62)):
@@ -374,7 +374,7 @@ def bokhandel(F):
         dd.append(F.lada("disk_spegel", (0.03, dl / 5 - 0.12, 0.6), (0.315, -dl / 2 + (i + 0.5) * dl / 5, 0.48), mork, avfasning=0.012))
     F.koppla(dd, dk)
     dk.location = (dxp, (dy0 + dy1) / 2, 0)
-    F.yta(dk, "disk")
+    F.yta(dk, "bokdisk")
     tz = 0.97
     # kassaapparat i mässing
     mass = F.mat_metall((0.6, 0.4, 0.14), 0.2)
@@ -450,7 +450,7 @@ def bokhandel(F):
     # en trälåda med böcker
     F.lada("bokladan", (0.55, 0.38, 0.3), (1.2, 4.2, 0.15), F.mat_tra((0.3, 0.2, 0.1), 2, 0.7), rot=(0, 0, 0.4), avfasning=0.008)
     # matta vid disken
-    F.lada("matta", (1.2, 2.4, 0.01), (0.1, 3.3, 0.005), F.mat_tyg((0.22, 0.07, 0.05), 0.3, 60), avfasning=0.003)
+    F.lada("matta", (1.2, 2.4, 0.01), (0.1, 3.3, 0.005), F.mat_tyg((0.1, 0.03, 0.022), 0.1, 60), avfasning=0.003)
 
     # --- lampor ---
     for i, y in enumerate((1.8, 4.2)):
@@ -587,7 +587,7 @@ def kyrkogard(F):
     # den lösa stenen i sockeln (framsidan mot kameran, nere till höger)
     bpy.context.view_layer.update()
     ls = F.grupp("losa_g")
-    lsd = [F.lada("losa_stenen", (0.56, 0.16, 0.34), (0, -0.06, 0), sten, rot=(0.0, 0.07, 0.12), avfasning=0.015),
+    lsd = [F.lada("losa_stenen", (0.56, 0.16, 0.34), (0, -0.1, 0.0), sten, rot=(0.0, 0.1, 0.22), avfasning=0.015),
            F.lada("losa_skugga", (0.6, 0.02, 0.38), (0, 0.04, 0), F.mat_enkel((0.01, 0.01, 0.01), 0.9), avfasning=0)]
     zon = F.lada("losa_klickzon", (1.15, 0.05, 0.75), (0, -0.2, 0.0), _alfa_mat(), avfasning=0)
     _osynlig(zon)
@@ -602,7 +602,7 @@ def kyrkogard(F):
     platser = []
     for i in range(70):
         for _ in range(30):
-            x = rr.uniform(-12, 12); y = rr.uniform(1.5, 26)
+            x = rr.uniform(-12, 12); y = rr.uniform(4.0, 26)
             if abs(x - 0.2) < 2.0:
                 continue
             if abs(x - mx) < 2.4 and abs(y - my) < 2.4:
@@ -610,7 +610,7 @@ def kyrkogard(F):
             if any((x - a) ** 2 + (y - b) ** 2 < 1.4 for a, b in platser):
                 continue
             platser.append((x, y)); break
-    kam = Vector((0.6, -1.8)); tx_ = Vector((0.5, 20.0)) - kam
+    kam = Vector((0.2, 2.4)); tx_ = Vector((0.5, 20.0)) - kam
     def skymmer(x, y):
         v = Vector((x, y)) - kam
         return v.length < tx_.length and abs(math.atan2(v.x, v.y) - math.atan2(tx_.x, tx_.y)) < math.atan(1.6 / v.length) + 0.09
@@ -620,9 +620,9 @@ def kyrkogard(F):
         m = rr.choice([sten, mork_sten, sot])
         _gravsten(F, f"grav{i}", (x, y, 0), rr.uniform(-0.25, 0.25), lut, m, sno, rr)
     # några stenar närmare i förgrunden till höger
-    _gravsten(F, "grav_fram1", (2.6, 2.6, 0), -0.3, (-0.15, 0.08), mork_sten, sno, rr, "kelt")
-    _gravsten(F, "grav_fram2", (4.6, 2.6, 0), 0.2, (0.1, -0.12), sten, sno, rr, "rund")
-    _gravsten(F, "grav_fram3", (-1.6, 2.2, 0), 0.15, (-0.2, 0.05), sten, sno, rr, "rund")
+    _gravsten(F, "grav_fram1", (2.7, 5.4, 0), -0.3, (-0.15, 0.08), mork_sten, sno, rr, "kelt")
+    _gravsten(F, "grav_fram2", (4.4, 4.6, 0), 0.2, (0.1, -0.12), sten, sno, rr, "rund")
+    _gravsten(F, "grav_fram3", (-1.7, 4.5, 0), 0.15, (-0.2, 0.05), sten, sno, rr, "rund")
 
     # --- kala träd ---
     bark = F.mat_tra((0.045, 0.04, 0.035), 3, 0.95)
@@ -630,11 +630,11 @@ def kyrkogard(F):
         snabbt_trad(F, f"trad{i}", (x, y, 0), h, mat=bark, seed=i + 3)
     # gren med kråkor (till höger, ovanför lyktan)
     grenmat = bark
-    g1 = F.cylinder("krakgren", 0.05, 4.2, (3.3, 7.4, 4.25), grenmat, rot=(0, math.pi / 2 - 0.12, 0.3), radie2=0.025, sidor=10)
+    g1 = F.cylinder("krakgren", 0.02, 4.4, (3.4, 12.0, 5.4), grenmat, rot=(0, math.pi / 2 - 0.08, 0), radie2=0.07, sidor=10)
     krakmat = F.mat_enkel((0.01, 0.01, 0.012), 0.7)
-    for i, (x, rot) in enumerate([(2.0, 0.6), (2.6, -0.4), (3.5, 1.4)]):
-        z = 4.25 + (x - 3.3) * math.tan(0.12) * -1 + 0.05
-        _kraka(F, f"kraka{i}", (x, 7.4 + (x - 3.3) * 0.31 * 0, z), rot, krakmat)
+    for i, (x, rot) in enumerate([(2.1, 0.6), (2.7, -0.4), (3.6, 1.4)]):
+        z = 5.4 + (x - 3.4) * 0.08 + 0.02
+        _kraka(F, f"kraka{i}", (x, 12.0, z), rot, krakmat)
 
     # --- gaslyktan ---
     F.lyktstolpe("gaslykta", (1.9, 10.5, 0), 3.2, 260, (1.0, 0.62, 0.28))
@@ -710,7 +710,7 @@ def kyrkogard(F):
     F.ljus_yta("himmelsfyll", (0, 3, 12), (0, 8, 0), (30, 30), 250, (0.55, 0.65, 0.9))
     F.dimma((70, 70, 20), (0, 25, 9.5), 0.04, (0.68, 0.72, 0.82), anisotropi=0.4, brus=0.35)
 
-    F.kamera((0.7, -2.6, 1.6), (-0.8, 12, 3.3), 24)
+    F.kamera((0.2, 2.4, 1.6), (-1.75, 12, 3.3), 26)
     F.exponering(0.8)
     return {}
 

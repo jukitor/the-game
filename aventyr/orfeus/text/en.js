@@ -78,7 +78,7 @@ window.AVENTYRSTEXT.en = {
     bokhandel: {
       namn: "Kessler's bookshop",
       ord: ["bookshop", "shop", "kessler", "cecil court"],
-      beskrivning: "Books from floor to ceiling, books in piles on the floor, books that seem to have grown there by themselves. The lamp on the counter throws a warm light against the cold grey from the shop window, where the gilt letters read backwards. Behind the counter sits an old man with white hair and spectacles: Mr Kessler. A wine-red velvet curtain leads to a back room. Against the wall stands a glass display case. Out in the alley the taxi waits.",
+      beskrivning: "Books from floor to ceiling, books in piles on the floor, books that seem to have grown there by themselves. The lamp on the counter throws a warm light against the cold grey from the shop window, where the gilt letters read backwards. Behind the counter stands an old man with white hair and spectacles: Mr Kessler. A wine-red velvet curtain leads to a back room. Against the wall stands a glass display case. Out in the alley the taxi waits.",
       kortBeskrivning: [
         "Kessler's bookshop. He looks up over his spectacles.",
         "The bookshop. It smells of dust and pipe tobacco.",
@@ -225,7 +225,7 @@ window.AVENTYRSTEXT.en = {
     fiche: { namn: ["fiche", "microfiche", "film card"], klicknamn: "microfiche", kort: "a microfiche",
       beskrivning: "A transparent film card, P/7/1143. To the naked eye it looks like a sheet of stamps made of grey dust." },
     angel: { namn: ["angel", "stone angel", "monument", "grave", "tomb", "statue"], klicknamn: "angel", kort: "the angel",
-      beskrivning: "A monument to a merchant who died in 1871 and wanted everyone to know it. On top stands a stone angel with bowed head and worn wings. This is where Merrion has pointed you." },
+      beskrivning: "A monument to one Edward Ashcombe, 1821–1889, who wanted everyone to know it. The tablet says HE IS NOT HERE. On top stands a stone angel with bowed head and worn wings. This is where Merrion has pointed you." },
     losa_stenen: { namn: ["loose stone", "stone", "hiding place", "hole", "cavity"], klicknamn: "loose stone", kort: "the loose stone",
       beskrivning: "One stone in the monument's plinth sits slightly askew. You only see it if you know.", oppnaText: "You carefully pull the stone out. Behind it is a dry cavity, the size of a cigar box.", stangText: "You push the stone back and brush snow over the joint." },
     grind: { namn: ["gate", "iron gate"], klicknamn: "gate", kort: "the gate",
@@ -404,7 +404,7 @@ window.AVENTYRSTEXT.en = {
     "kyrk.svar": "The stone at the angel's foot sits slightly differently from how you left it. Someone has been here.",
     "kuvert.ta": "You take the envelope from the cavity and tuck it inside your coat. Merrion has answered.",
     "kuvert.oppna": "You slit the envelope open. Inside:\n\nA plane ticket to Berlin, tonight, in the name of A. Weber.\nThe top half of a jack of spades.\nA note in Merrion's hand: \"Kessler, Cecil Court. Show him the jack. He'll need a photograph. Burn this. — H.\"\n\nYou burn the note in the snow with a match. The ashes blow away between the graves.",
-    "kyrk.tainte": "It has stood here since 1871, and it intends to stay.",
+    "kyrk.tainte": "It has stood here since 1889, and it intends to stay.",
 
     // bookshop
     "kessler.kort": "You lay the half card on the counter. Kessler looks at it for a long time. Then he takes a book from the shelf behind him, Rilke, the Duino Elegies, and from it he takes the bottom half of a jack of spades. He lays the halves together. The edges match.\n\n\"So,\" he says. \"Hugh sends you. Then I need a photograph.\"",

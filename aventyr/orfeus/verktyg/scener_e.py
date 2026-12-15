@@ -59,8 +59,11 @@ def _vinge(F, namn, rot, topp, tjock_rot, tjock_topp, mat, avfasning=0.06):
     return o
 
 
-def _forkortad(F, rot):
-    return Matrix.Rotation(rot, 4, "Z")
+def _ljus_osynliga():
+    """Ljuskällorna själva syns inte för kameran (ytljus skulle annars synas som vita rektanglar)."""
+    for o in bpy.data.objects:
+        if o.type == "LIGHT":
+            o.visible_camera = False
 
 
 def _flygplanslack(F):
@@ -544,6 +547,7 @@ def flygplats(F):
     F.ljus_sol("natthimmel", (0.3, 1, -0.6), 0.04, (0.6, 0.7, 1.0), 10)
     F.dimma((260, 260, 40), (0, 100, 19.9), 0.011, (0.78, 0.8, 0.85), anisotropi=0.45, brus=0.5)
 
+    _ljus_osynliga()
     F.kamera((0.0, 0.0, 1.62), (4.0, 30, 3.6), 28)
     F.exponering(0.6)
     return {}
@@ -688,7 +692,7 @@ def _rok(F, plats, storlek, tathet=1.0):
 
 def kakelugn(F, namn, plats, rot_z=0.0):
     g = F.grupp(namn)
-    kak = _mat_kakel(F, (0.36, 0.38, 0.31))
+    kak = _mat_kakel(F, (0.5, 0.5, 0.4))
     mas = F.mat_metall((0.55, 0.42, 0.22), 0.35, rost=0.15)
     d = [F.lada(namn + "_sockel", (0.92, 0.66, 0.25), (0, 0, 0.125), kak, avfasning=0.02),
          F.lada(namn + "_kropp", (0.84, 0.6, 1.75), (0, 0, 1.12), kak, avfasning=0.01),
@@ -863,7 +867,7 @@ def skyddshuset(F):
         x = i * 9.0 + 3
         ute.append(F.cylinder("remsa_stolpe", 0.06, 5.5, (x, ym + 9, zm + 2.75), F.mat_lack((0.2, 0.2, 0.2), 0.5)))
         ute.append(F.lada("remsa_lampa", (0.5, 0.25, 0.12), (x, ym + 8.7, zm + 5.5), F.mat_ljus((1.0, 0.82, 0.55), 25), avfasning=0.03))
-        F.ljus_spot("remsa_ljus", (x, ym + 8.6, zm + 5.3), (x, ym + 3, zm), 900, (1.0, 0.82, 0.55), 70, 0.6, 0.2)
+        F.ljus_spot("remsa_ljus", (x, ym + 8.6, zm + 5.3), (x, ym + 7.5, zm), 700, (1.0, 0.82, 0.55), 75, 0.5, 0.2)
     # en bakre mur/staket och spanska ryttare på remsan
     for i in range(-15, 16):
         x = i * 4.0
@@ -885,7 +889,7 @@ def skyddshuset(F):
     ute.append(F.lada("vakttorn_tak_sno", (3.3, 3.3, 0.12), (vtx, vty, zm + 10.95), sno, avfasning=0.04))
     ute.append(F.cylinder("strålkastare", 0.28, 0.4, (vtx - 1.2, vty - 1.6, zm + 11.3), F.mat_metall((0.3, 0.3, 0.3), 0.4), rot=(1.2, 0, 0.7)))
     ute.append(F.cylinder("strålkastare_glas", 0.25, 0.05, (vtx - 1.32, vty - 1.78, zm + 11.22), F.mat_ljus((1, 0.95, 0.85), 80), rot=(1.2, 0, 0.7)))
-    F.ljus_spot("svepljus", (vtx - 1.4, vty - 1.9, zm + 11.15), (vtx - 22, ym - 6, zm), 90000, (0.9, 0.95, 1.0), 9, 0.3, 0.1)
+    F.ljus_spot("svepljus", (vtx - 1.4, vty - 1.9, zm + 11.15), (vtx - 26, ym + 5, zm), 90000, (0.9, 0.95, 1.0), 9, 0.3, 0.1)
     # Östberlins fasader bortom
     for i in range(-5, 6):
         x = i * 16 + rnd.uniform(-2, 2)
@@ -905,9 +909,9 @@ def skyddshuset(F):
             ute.append(F.lada("osthus_skorsten", (0.8, 0.6, 2.0), (x + 3, yy + 2, zm + hh + 1.0), F.mat_tegel(), avfasning=0.02))
     # fallande snö utanför
     flinga = F.mat_ljus((0.85, 0.88, 0.95), 0.5)
-    for i in range(250):
-        avst = rnd.uniform(1.0, 30)
-        F.kartdold(F.klot("snoflinga", rnd.uniform(0.01, 0.03), (rnd.uniform(-0.6, 0.6) * avst + fx, D + avst, rnd.uniform(-0.4, 0.35) * avst + 2),
+    for i in range(160):
+        avst = rnd.uniform(6.0, 30)
+        F.kartdold(F.klot("snoflinga", rnd.uniform(0.012, 0.022), (rnd.uniform(-0.6, 0.6) * avst + fx, D + avst, rnd.uniform(-0.4, 0.35) * avst + 2),
                           flinga, delning=1))
     uteg = F.grupp("utsikten")
     F.koppla(ute, uteg)
@@ -1017,6 +1021,7 @@ def skyddshuset(F):
     F.dimma((B, D, H), (0, D / 2, H / 2), 0.015, (0.85, 0.85, 0.85), anisotropi=0.4)
     F.ljus_yta("fyll", (-0.5, 0.4, 2.6), (0.5, 3, 1), (1.2, 1.2), 8, (1, 0.8, 0.6))
 
+    _ljus_osynliga()
     F.kamera((-1.62, 0.3, 1.62), (1.4, D, 1.12), 22)
     F.exponering(1.2)
     return {}

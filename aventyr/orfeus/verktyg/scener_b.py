@@ -581,6 +581,10 @@ def radhus(F, M, namn, B=6.0, dorr_x=1.9, detalj=2, tand=(), nummer=None, seed=0
         entre.append(F.lada(namn + "_brevinkast", (0.28, 0.02, 0.07), (dx, 0.28, LAND + 0.95), mass, avfasning=0.006))
         entre.append(torus(namn + "_portklapp", 0.06, 0.012, (dx, 0.27, LAND + 1.42), (math.pi / 2, 0, 0), mass, 24, 8))
         if nummer:
+            # en liten lykta i portikens tak lyser upp dörren och mässingssiffrorna
+            entre.append(F.cylinder(namn + "_portiklykta", 0.09, 0.22, (dx, -0.7, LAND + 2.95), M("portiklykta", lambda: F.mat_ljus((1.0, 0.75, 0.45), 5)), sidor=6))
+            entre.append(F.cylinder(namn + "_portiklyktkedja", 0.008, 0.3, (dx, -0.7, LAND + 3.2), M.jarn, sidor=6))
+            entre.append(F.ljus_punkt(namn + "_portikljus", (dx, -0.7, LAND + 2.85), 22, (1.0, 0.72, 0.42), 0.08))
             nr = F.text(namn + "_nummer", nummer, (dx, 0.285, LAND + 1.68), 0.17, mass, djup=0.006)
             entre.append(nr)
         # hallampan bakom dörren lyser ut genom överljuset
@@ -941,7 +945,7 @@ def _park(F):
     gv = bpy.data.objects.new("grusvag", me)
     bpy.context.scene.collection.objects.link(gv)
     # sjön: isen ligger lite lägre, med stenkant
-    F.lada("sjon_grop", (80, 22, 0.3), (LX + 40, 14, -0.32), F.mat_sten((0.2, 0.2, 0.2)), avfasning=0)
+    F.lada("sjon_grop", (80, 22, 0.3), (LX + 40, 14, -0.42), F.mat_sten((0.2, 0.2, 0.2)), avfasning=0)
     sjo = F.lada("sjon", (80, 22, 0.05), (LX + 40, 14, -0.2), mat_is(F), avfasning=0)
     F.yta(sjo, "sjon")
     kant = F.mat_sten((0.42, 0.41, 0.38), 5, 0.8, 0.35)
@@ -970,7 +974,6 @@ def _park(F):
           F.lada("banksno", (1.2, 0.05, 0.03), L(-0.3, 0.28, 0.92), M.sno, rot=(-0.25, 0, BR), avfasning=0.01)]
     F.koppla(bs, bank_g)
     F.yta(bank_g, "bank")
-    snohog(F, M, "banksnohog", L(-1.2, 0.3, 0.0), (0.4, 0.3, 0.1))
     # papperskorg bredvid bänken
     korg = [F.cylinder("korg", 0.2, 0.7, L(1.25, 0.1, 0.35), M.jarn, sidor=20),
             F.cylinder("korgsno", 0.19, 0.04, L(1.25, 0.1, 0.72), M.sno, sidor=20)]
@@ -1000,7 +1003,7 @@ def _park(F):
         F.tradgren(f"trad{sd}", (x, y, 0), hojd=h, mat=tradmat, seed=sd)
 
     # --- svarta gjutjärnslyktor längs vägen (tända svagt i dimman)
-    for i, (x, y) in enumerate([(-3.4, 3.5), (-3.9, 17.5), (-5.2, 31), (-5.6, 46)]):
+    for i, (x, y) in enumerate([(-3.4, 3.5), (-0.9, 16.5), (-5.2, 31), (-5.6, 46)]):
         lyktstolpe(F, M, f"parklykta{i}", (x, y, 0.0), energi=40, hojd=3.4)
 
     # --- The Mall i bakgrunden: väg, kantsten och taxin som väntar
@@ -1016,9 +1019,9 @@ def _park(F):
 
     # --- fåglar: ankor på isen, duvor på vägen
     for i, (x, y, r_) in enumerate([(3.0, 8.6, 0.4), (3.7, 9.3, 2.2), (4.6, 8.4, 1.0), (6.0, 11.0, -0.5), (2.6, 11.6, 3.0)]):
-        fagel(F, M, f"anka{i}", (x, y, -0.18), r_, (0.22, 0.18, 0.13), 1.5, (0.05, 0.16, 0.08) if i % 2 == 0 else None)
+        fagel(F, M, f"anka{i}", (x, y, -0.18), r_, (0.16, 0.13, 0.1), 1.2, (0.05, 0.16, 0.08) if i % 2 == 0 else None)
     for i, (x, y, r_) in enumerate([(-1.0, 4.4, 1.2), (-0.5, 5.0, -2.0), (-1.5, 5.6, 0.3)]):
-        fagel(F, M, f"duva{i}", (x, y, 0.03), r_, (0.33, 0.34, 0.37), 0.75, (0.25, 0.28, 0.3))
+        fagel(F, M, f"duva{i}", (x, y, 0.03), r_, (0.22, 0.23, 0.26), 0.75, (0.16, 0.18, 0.2))
 
     # --- byggnader långt bort i dimman (Whitehall/Horse Guards-liknande silhuetter)
     sten = F.mat_sten((0.55, 0.55, 0.53), 1, 0.9, 0.2)
