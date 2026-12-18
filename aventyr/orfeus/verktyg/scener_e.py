@@ -923,8 +923,8 @@ def skyddshuset(F):
                           flinga, delning=1))
     uteg = F.grupp("utsikten")
     F.koppla(ute, uteg)
-    F.yta(uteg, "fonster")
-    F.yta(fon, "fonster")
+    F.yta(uteg, "sh_fonster")
+    F.yta(fon, "sh_fonster")
     F.dimma((200, 140, 40), (0, D + 0.4 + 70, zm + 18), 0.011, (0.75, 0.8, 0.9), anisotropi=0.5, brus=0.4)
     himmel = F.ljus_yta("kvallshimmel", (fx, D - 0.25, fz), (fx + 0.3, D - 3, 0.6), (fb, fh), 25, (0.55, 0.65, 1.0))
     himmel.visible_glossy = False

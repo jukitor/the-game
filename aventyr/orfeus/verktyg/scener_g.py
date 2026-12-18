@@ -311,11 +311,11 @@ def kafe(F):
         _glaskupa(F, "tartkupa", (dx - 0.05, ky, 1.13), glas, porslin, F.mat_enkel(kakor[k], 0.7))
     F.lada("kassaapparat", (0.35, 0.4, 0.3), (dx + 0.12, 7.55, 1.2), F.mat_metall((0.55, 0.45, 0.3), 0.35, 0.2), avfasning=0.03)
     F.lada("kassa_topp", (0.3, 0.3, 0.12), (dx + 0.2, 7.55, 1.41), F.mat_metall((0.55, 0.45, 0.3), 0.35), rot=(0, -0.4, 0), avfasning=0.02)
-    F.yta(disk, "disk")
+    F.yta(disk, "kafedisk")
     for o in bpy.data.objects:
         if o.name.startswith(("tartkupa", "samovar", "sam_", "kassa", "diskkopp")) and o.parent is None:
             F.koppla(o, disk)
-    F.yta(disk, "disk")
+    F.yta(disk, "kafedisk")
 
     # hyllor bakom disken med flaskor och koppar, spegel
     F.lada("spegel_disk", (0.03, 3.4, 1.0), (x1 - 0.03, 7.3, 1.9), F.mat_metall((0.7, 0.7, 0.68), 0.08), avfasning=0)
@@ -603,7 +603,7 @@ def bron(F):
             ly = F.lyktstolpe("brolykta", (sx * (BX + 1.4), y, 0.22), 4.2, 60, (1.0, 0.75, 0.45))
             delar.append(ly)
     F.koppla(delar, bro)
-    F.yta(bro, "bron")
+    F.yta(bro, "bron_obj")
 
     # landfästen och stränder
     sten = F.mat_sten((0.36, 0.35, 0.33), 1.0, 0.9, 0.35)
@@ -644,7 +644,7 @@ def bron(F):
     # --- den här sidan: den svarta bilen och de tre männen ---
     bil = F.bil("rover", (3.3, 3.5, 0), rot_z=math.pi / 2 + 0.06, farg=(0.015, 0.015, 0.018), langd=4.5)
     F.lada("rover_sno_tak", (2.0, 1.3, 0.04), (3.3, 3.35, 1.4), sno, rot=(0, 0, math.pi / 2), avfasning=0.02)
-    F.yta(bil, "bilen")
+    F.yta(bil, "bilen_bro")
 
     k = 1.9 / 1.78
     vane = F.figur("vane", (-1.45, -4.6, 0), rot_z=math.pi - 0.55, hojd=1.9, rock=(0.025, 0.025, 0.03), hatt=False,

@@ -938,13 +938,13 @@ def ostberlin(F):
     b = F.bil("bilen", (gx1 - 1.05, 25.5, 0), rot_z=math.pi / 2 + 0.02, farg=(0.42, 0.58, 0.66), langd=3.4)
     F.lada("bil_sno_tak", (1.45, 1.2, 0.07), (gx1 - 1.05, 25.65, 1.39), sno, avfasning=0.03)
     F.lada("bil_sno_motorhuv", (1.3, 0.9, 0.05), (gx1 - 1.05, 26.9, 0.95), sno, avfasning=0.02)
-    F.yta(b, "bilen")
+    F.yta(b, "bilen_ost")
     for o in F._med_barn(b):
         if o.name.startswith("bil_sno"):
             pass
     for o in bpy.data.objects:
         if o.name.startswith("bil_sno"):
-            F.yta(o, "bilen")
+            F.yta(o, "bilen_ost")
 
     # ---- gatlyktor med kallt ljus ----
     for i, (x, y) in enumerate([(gx0 - 0.5, 30.0), (gx1 + 0.5, 10.0), (gx1 + 0.5, 29.0)]):
