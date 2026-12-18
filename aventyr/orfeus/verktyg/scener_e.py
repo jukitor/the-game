@@ -889,7 +889,15 @@ def skyddshuset(F):
     ute.append(F.lada("vakttorn_tak_sno", (3.3, 3.3, 0.12), (vtx, vty, zm + 10.95), sno, avfasning=0.04))
     ute.append(F.cylinder("strålkastare", 0.28, 0.4, (vtx - 1.2, vty - 1.6, zm + 11.3), F.mat_metall((0.3, 0.3, 0.3), 0.4), rot=(1.2, 0, 0.7)))
     ute.append(F.cylinder("strålkastare_glas", 0.25, 0.05, (vtx - 1.32, vty - 1.78, zm + 11.22), F.mat_ljus((1, 0.95, 0.85), 80), rot=(1.2, 0, 0.7)))
-    F.ljus_spot("svepljus", (vtx - 1.4, vty - 1.9, zm + 11.15), (vtx - 26, ym + 5, zm), 90000, (0.9, 0.95, 1.0), 9, 0.3, 0.1)
+    sv_fran, sv_mal = Vector((vtx - 1.32, vty - 1.78, zm + 11.22)), Vector((vtx + 22, ym - 1, zm))
+    sv_fran = sv_fran + (sv_mal - sv_fran).normalized() * 0.45   # framför glaset, inte inne i höljet
+    F.ljus_spot("svepljus", tuple(sv_fran), tuple(sv_mal), 250000, (0.9, 0.95, 1.0), 7, 0.3, 0.1)
+    # gatlyktor på västsidan som lyser upp Murens framsida
+    for i in range(-4, 5):
+        x = i * 12.0 - 2
+        ute.append(F.cylinder("vast_stolpe", 0.07, 5.0, (x, ym - 8, zm + 2.5), F.mat_lack((0.2, 0.2, 0.2), 0.5)))
+        ute.append(F.lada("vast_lampa", (0.5, 0.3, 0.12), (x, ym - 7.7, zm + 5.0), F.mat_ljus((1.0, 0.9, 0.75), 25), avfasning=0.03))
+        F.ljus_spot("vast_ljus", (x, ym - 7.6, zm + 4.8), (x, ym - 0.5, zm + 1.2), 2500, (1.0, 0.9, 0.75), 80, 0.6, 0.2)
     # Östberlins fasader bortom
     for i in range(-5, 6):
         x = i * 16 + rnd.uniform(-2, 2)
@@ -918,7 +926,9 @@ def skyddshuset(F):
     F.yta(uteg, "fonster")
     F.yta(fon, "fonster")
     F.dimma((200, 140, 40), (0, D + 0.4 + 70, zm + 18), 0.011, (0.75, 0.8, 0.9), anisotropi=0.5, brus=0.4)
-    F.ljus_yta("kvallshimmel", (fx, D - 0.25, fz), (fx + 0.3, D - 3, 0.6), (fb, fh), 25, (0.55, 0.65, 1.0))
+    himmel = F.ljus_yta("kvallshimmel", (fx, D - 0.25, fz), (fx + 0.3, D - 3, 0.6), (fb, fh), 25, (0.55, 0.65, 1.0))
+    himmel.visible_glossy = False
+    himmel.visible_transmission = False
     F.ljus_sol("nattljus", (0.2, -1, -0.6), 0.03, (0.6, 0.7, 1.0), 10)
     F.varld((0.02, 0.026, 0.045), 1.0)
 

@@ -620,9 +620,10 @@ def checkpoint(F):
 
     # ---- östsidan: betongblock i sicksack, rödvit bom, vakttorn, vakt ----
     betong = F.mat_sten((0.42, 0.41, 0.39), 2.5, 0.85, 0.4)
-    for i, (x, y) in enumerate([(-3.6, 25.0), (2.8, 26.6), (-2.4, 28.4), (3.6, 30.0)]):
-        F.lada("betongblock", (4.6 if i % 2 else 5.2, 0.8, 1.05), (x, y, 0.52), betong, rot=(0, 0, random.Random(i).uniform(-0.04, 0.04)), avfasning=0.03)
-        F.lada("betongblock_sno", (4.5 if i % 2 else 5.1, 0.75, 0.07), (x, y, 1.07), sno, rot=(0, 0, random.Random(i).uniform(-0.04, 0.04)), avfasning=0.03)
+    for i, (x, y) in enumerate([(-3.6, 22.4), (2.8, 24.0), (-2.4, 25.6), (3.6, 27.2)]):
+        F.lada("betongblock", (4.6 if i % 2 else 5.2, 0.8, 1.3), (x, y, 0.65), betong, rot=(0, 0, random.Random(i).uniform(-0.04, 0.04)), avfasning=0.03)
+        F.lada("betongblock_sno", (4.5 if i % 2 else 5.1, 0.75, 0.07), (x, y, 1.32), sno, rot=(0, 0, random.Random(i).uniform(-0.04, 0.04)), avfasning=0.03)
+    F.ljus_spot("block_ljus", (0.5, 20.5, 6.0), (0, 24.8, 0.6), 2500, (1.0, 0.88, 0.65), 60, 0.5, 0.2)
     by = 19.5
     bom = F.grupp("bom")
     rod = F.mat_lack((0.55, 0.04, 0.03), 0.35)
@@ -661,7 +662,7 @@ def checkpoint(F):
             td.append(F.lada("torn_hornpost", (0.1, 0.1, 1.1), (sx_ * 1.12, sy_ * 1.12, 9.45), betong, avfasning=0.005))
     F.koppla(td, torn)
     torn.location = (-5.2, 34, 0.15)
-    F.ljus_spot("torn_belysning", (-1.5, 30, 7), (-5.2, 34, 9.2), 900, (0.9, 0.93, 1.0), 40, 0.5, 0.2)
+    F.ljus_spot("torn_belysning", (-1.5, 30, 7), (-5.2, 34, 6.0), 3500, (0.9, 0.93, 1.0), 40, 0.5, 0.2)
     stralkastare(F, "torn_strålkastare", (-4.0, 32.8, 10.6), (-1.5, by, 0), energi=12000, vinkel=28, mast=False)
 
     # östtysk gränsvakt vid bommen: gråblå uniform, skärmmössa, gevär över axeln
@@ -690,9 +691,9 @@ def checkpoint(F):
     # ---- atmosfär ----
     F.varld((0.006, 0.008, 0.014), 1.0)
     F.ljus_sol("natthimmel", (0.3, 0.6, -1), 0.03, (0.6, 0.7, 1.0), 10)
-    F.dimma((40, 80, 18), (0, 36, 9), 0.014, (0.8, 0.83, 0.9), anisotropi=0.45)
+    F.dimma((40, 80, 18), (0, 36, 9), 0.009, (0.8, 0.83, 0.9), anisotropi=0.45)
     kam = (-2.5, -4.0, 1.62)
-    snofall(F, kam, (-9, 9), (-1.5, 34), (0.8, 11), antal=9000, storlek=0.016, seed=4, ljus=0.2)
+    snofall(F, kam, (-9, 9), (-1.5, 34), (0.8, 11), antal=6500, storlek=0.016, seed=4, ljus=0.2)
     F.kamera(kam, (0.5, 20, 2.6), 24)
     F.exponering(0.0)
     return {}
